@@ -3,3 +3,9 @@
 !.claude/skills/
 !.claude/agents/
 .claude/worktrees/
+
+# Node / Build / Env
+node_modules/
+dist/
+.env
+coverage/

@@ -1,0 +1,56 @@
+# AI_LOG — Project Activity Log
+
+## 2026-11-26 — Part C Scope Interview, Documentation Setup & Architecture Decisions
+
+### Summary
+Conducted a structured 7-question scope interview for **P17 (Live Auctions with Proxy Bidding & Anti-Sniping)** with zero fabricated lots, participants, or post-event outcomes. Captured all personal/community variables, roles, data model, screens, out-of-scope boundaries, and initial technical decisions.
+
+### Personal & Event Variables Confirmed
+- **Community / Cause:** Active online Discord / roleplay server using its own virtual server currency (**Tokens**, integer amounts); UI in **English**.
+- **Real-World Event Plan (post-deployment):** Minimum **3 days** live, **10+ Lots** (fictional/roleplay items with artwork/screenshots, descriptions, lore) from real server members, and **8+ real Bidders**.
+- **Increment Scheme:** Per-Lot configuration supporting **Fixed** (default `1 Token`) and **Tiered** (default table from current price: `0–99` → `+1`, `100–499` → `+5`, `500+` → `+10`).
+- **Anti-Sniping:** Per-Lot configurable with global default `N = 2` minutes (extends once per submitted bid event in the final `N` minutes).
+- **Reserve Price:** None (no confidential floor; sells to highest valid Bid `>= starting_price`).
+- **Settlement:** `0%` organization fee (`0 Tokens` column included in final settlement report), `24-hour` payment deadline, Discord DM handover instructions (Seller's handle shown to Winner after close), Seller/Admin marks **Paid** and **Handed Over**.
+- **Roles & Room Access:** Room Code entry + unique Discord Nickname + persistent session token & recovery code (no passwords); unified Bidder/Seller role (cannot bid on own Lots); direct Lot publishing with post-start lock on price/increment/end time; Admin PIN access; public `"Bidder N"` anonymization.
+
+### Files Created / Updated
+- `docs/brief.md` — Preserved the P17 project sheet verbatim.
+- `README.md` — Documented scope, personal/event variables, stack decisions (`D-001`–`D-005`), and out-of-scope items.
+- `CONTEXT.md` — Defined auction domain terms (`Room`, `Participant`, `Token`, `Proxy Bid`, `Auto-Bid`, `Increment Tier`, `Anti-Sniping`, `Settlement`, etc.).
+- `EVENT.md` — Recorded real initial setup and linked pending live-event fields to `Q-003`, `Q-004`, `Q-005`.
+- `INTERVIEW.md` — Recorded settlement context and 7 planned post-event interview questions for 3 real participants (`Q-005`).
+- `docs/agents/DECISIONS.md` — Recorded approved decisions `D-001`–`D-005`.
+- `docs/agents/OPEN-QUESTIONS.md` — Marked `Q-001`, `Q-002`, and `Q-007` as `answered`; retained `Q-003`–`Q-006`, `Q-008`, and `Q-009` as `open`.
+
+### Approved Decisions
+- **D-001:** TypeScript unified service — Node.js + Fastify backend + React + Vite + Tailwind CSS SPA (`docs/design/DESIGN.md` tokens).
+- **D-002:** PostgreSQL with Drizzle ORM + SQL migrations.
+- **D-003:** WebSocket (`ws`) real-time transport with clock-offset sync and reconnect snapshot resync.
+- **D-004:** Per-Lot FIFO mutex + PostgreSQL `SELECT ... FOR UPDATE` transaction with persisted `sequence_no`.
+- **D-005:** In-process server background scheduler (1s lock-aware Lot closing sweep, 10s `ending_soon_10m` sweep, startup catch-up).
+
+## 2026-11-26 — Part D Design Tokens, Screen Registry & DS-003 Mock
+
+### Summary
+Completed the visual style interview and established the dark-first obsidian/emerald/electric-purple token system, screen registry (`DS-001`–`DS-006`), and confirmed interactive mock for `DS-003` (Lot Detail & Live Bidding).
+
+### Design Decisions & Artifacts
+- `docs/design/DESIGN.md` — Updated Light and Dark (primary) WCAG-verified color tokens (`--color-bg` `#090b0f` / `#f8fafc`, `--color-primary` `#22c55e` / `#15803d`, `--color-secondary` `#b377ff` / `#6d28d9`, etc.), Linear-style radii (`4px`/`6px`/`8px`), `120ms`/`150ms` motion tokens, and typography (`'Bricolage Grotesque'`, `'DM Sans'`, `'Fira Code'` with `tabular-nums`).
+- `docs/design/registry.yaml` — Registered screens `DS-001` through `DS-006`; `DS-003` drafted, reviewed, and updated to `status: approved` (`DS-001`, `DS-002`, `DS-004`–`DS-006` remain `planned`).
+- `docs/design/mocks/DS-003.html` — Created interactive HTML/CSS/JS mock using `DESIGN.md` tokens only, covering Dark/Light toggles and all required states (`Live · Leading`, `Live · Outbid`, `Empty (No Bids)`, `Loading`, `Error / Disconnected`, `Closed · Won` with Winner read-only vs. Seller/Admin controls, and `Long Text`).
+- **Part D Completion & Contradictions Sync:** Resolved doc/mock mismatches across `AGENTS.md`, `docs/agents/ARCHITECTURE.md`, `README.md`, `EVENT.md`, `docs/design/registry.yaml`, and `DS-003.html`; recorded approved decisions `D-006`–`D-010` in `docs/agents/DECISIONS.md` and linked `Q-006`, `Q-008`, `Q-009` in `docs/agents/OPEN-QUESTIONS.md`.
+
+## 2026-11-26 — Part E Implementation Plan & Contracts
+
+### Summary
+Authored the full pre-build implementation plan (`docs/agents/PLAN.md`) and proposed REST + WebSocket API contracts (`docs/agents/CONTRACTS.md`, `C-001` & `C-002`) covering PostgreSQL/Drizzle schema, deterministic per-Lot mutex + `SELECT ... FOR UPDATE` proxy/anti-sniping engine, background closing/alert jobs, and React UI screens wired to `docs/design/DESIGN.md` tokens. Awaiting user plan approval before scaffolding code.
+
+## 2026-11-26 — Piece 1 Build: Database Schema & Core Bidding Engine
+
+### Summary
+Built and verified Piece 1 on branch `feat/db-schema-bidding-engine`:
+- **Tooling & DB Schema (`D-002`, `D-004`, `D-006`–`D-010`):** Configured TypeScript + Drizzle ORM + Vitest (`package.json`, `tsconfig.json`, `vitest.config.ts`, `drizzle.config.ts`), authored all 8 normalized PostgreSQL tables in `server/db/schema.ts` and `server/db/migrations/0001_init.sql` (including `bids.submitted_max_amount` for future `D-009` replay), and wired `pg.Pool` (`DATABASE_URL`) with `@electric-sql/pglite` fallback for local tests (`server/db/index.ts`, `server/db/migrate.ts`).
+- **Increment Math & Per-Lot FIFO Mutex (`D-004`, `D-005`):** Implemented Fixed/Tiered increment helpers in `shared/increment.ts` and `LotLockManager` in `server/lib/lock.ts` (`runExclusive` FIFO promise chain + `hasActiveOrQueued`).
+- **Core Bidding Engine (`D-004`, `D-008`):** Implemented `evaluateBidEvent` and transactional `placeBid` (`SELECT ... FOR UPDATE`, Proxy Bid ceiling & Auto-Bid twist, tie-breaks, silent leader proxy raises, single-shot `+N` min Anti-Sniping, and `'outbid'` notifications for displaced leaders) in `server/services/bidding.ts`.
+- **Verification:** `npm run typecheck` (`tsc --noEmit`) and `npm test` (`vitest run`) passed 100% across all 4 suites / 51 tests (`increment.test.ts`, `lock.test.ts`, `bidding.test.ts`, and `concurrency.test.ts` including the deterministic 20-concurrent-bids test).

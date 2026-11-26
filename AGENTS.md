@@ -77,20 +77,20 @@ without new evidence. A rejected proposal is added there with the reason.
 <!-- graffino-agentic:end -->
 
 ## 1. What this repo is
-Online bidding and auction platform for creating, browsing, and participating in live auctions.
-Handles seller auction listings, bidder placements, reserve price validation, and winning bid settlement.
-Runs as a web application with visual interface for bidders and sellers.
+Online bidding and auction platform for creating, browsing, and participating in live timed auctions (P17).
+Handles Room-based access, Seller Lot creation, live Proxy Bid and Auto-Bid placement, Anti-Sniping extensions, and Winning Bid Settlement.
+Runs as a web application with visual interface for Bidders, Sellers, and Admins.
 
 ## 2. Stack and commands
-Stack: To be determined (see Q-001)
+Stack: TypeScript full-stack — Node.js + Fastify + WebSocket (`ws`) + PostgreSQL (Drizzle ORM) + React + Vite + Tailwind CSS (`D-001`–`D-005`).
 
 ```bash
-# Stack commands will be configured when the stack is initialized (see Q-001)
-# build: not run: new project / stack not yet initialized
-# run: not run: new project / stack not yet initialized
-# test: not run: new project / stack not yet initialized
-# lint: not run: new project / stack not yet initialized
-# screenshot: not run: new project / stack not yet initialized
+# Stack scripts will be configured when the codebase is scaffolded during /build
+# build: not run: codebase not yet scaffolded
+# run: not run: codebase not yet scaffolded
+# test: not run: codebase not yet scaffolded
+# lint: not run: codebase not yet scaffolded
+# screenshot: not run: codebase not yet scaffolded
 ```
 
 ## 3. Layout
