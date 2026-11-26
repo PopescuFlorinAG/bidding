@@ -9,15 +9,15 @@
 <!-- graffino-agentic:end -->
 
 ## Index
-- C-001 · REST HTTP API (Rooms, Lots, Photos, Bids, Watchlist, Notifications, Settlement, Admin) · provided · _proposed_
-- C-002 · WebSocket Real-Time Protocol (Clock Sync, Subscriptions, Resync & Notifications) · provided · _proposed_
+- C-001 · REST HTTP API (Rooms, Lots, Photos, Bids, Watchlist, Notifications, Settlement, Admin) · provided
+- C-002 · WebSocket Real-Time Protocol (Clock Sync, Subscriptions, Resync & Notifications) · provided
 
 ---
 
 ## Provided
 
 ### C-001 · REST HTTP API (Rooms, Lots, Photos, Bids, Watchlist, Notifications, Settlement, Admin)
-- **Status:** proposed
+- **Status:** approved
 - **Interface:** JSON + multipart HTTP endpoints served by Fastify (`D-001`, `D-002`, `D-006`–`D-010`). Auth header: `Authorization: Bearer <sessionToken>`.
   - `GET /api/health` → `200 { ok: true, serverNow }`
   - `POST /api/rooms` `{ title, code, adminPin, roomCreationKey, defaultAntiSnipingMinutes? }` → `201 { room }` (`403` on invalid `ROOM_CREATION_KEY` per `D-007`)
@@ -36,12 +36,12 @@
   - `GET /api/notifications` & `POST /api/notifications/:id/read` & `POST /api/notifications/read-all` → `200`
   - `POST /api/lots/:id/settlement/paid` & `POST /api/lots/:id/settlement/handed-over` → `200 { lot }` (Lot Seller or Admin only; `403` for Winner/others per `D-010`)
   - `POST /api/admin/lots/:id/cancel` → `200 { lot }` (Admin only)
-  - `GET /api/admin/participants` & `POST /api/admin/participants/:id/ban` → `200` (Admin only; voids active Bids on live Lots and recalculates lead per `D-009`)
+  - `GET /api/admin/participants` & `POST /api/admin/participants/:id/ban` & `POST /api/admin/participants/:id/unban` → `200` (Admin only; ban voids active Bids on live Lots and recalculates lead per `D-009`; unban restores `is_banned = false` while keeping previously voided bids voided)
   - `GET /api/admin/settlement-report?format=csv|json` → `200` CSV or JSON report including `orgFeeTokens: 0` column (`D-010`)
-- **Evidence:** Designed in `docs/agents/PLAN.md` from `README.md` and `D-001`–`D-010`.
+- **Evidence:** Designed in `docs/agents/PLAN.md` from `README.md` and `D-001`–`D-010`. Approved by user on 2026-11-26.
 
 ### C-002 · WebSocket Real-Time Protocol (Clock Sync, Subscriptions, Resync & Notifications)
-- **Status:** proposed
+- **Status:** approved
 - **Interface:** Bidirectional JSON protocol at `WS /ws?token=<sessionToken>` (`D-003`, `D-004`, `D-005`), plus 25s server ping/pong heartbeat.
   - **Client → Server:**
     - `{ type: 'clock_ping', clientSentAt: number }`

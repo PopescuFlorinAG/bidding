@@ -54,3 +54,14 @@ Built and verified Piece 1 on branch `feat/db-schema-bidding-engine`:
 - **Increment Math & Per-Lot FIFO Mutex (`D-004`, `D-005`):** Implemented Fixed/Tiered increment helpers in `shared/increment.ts` and `LotLockManager` in `server/lib/lock.ts` (`runExclusive` FIFO promise chain + `hasActiveOrQueued`).
 - **Core Bidding Engine (`D-004`, `D-008`):** Implemented `evaluateBidEvent` and transactional `placeBid` (`SELECT ... FOR UPDATE`, Proxy Bid ceiling & Auto-Bid twist, tie-breaks, silent leader proxy raises, single-shot `+N` min Anti-Sniping, and `'outbid'` notifications for displaced leaders) in `server/services/bidding.ts`.
 - **Verification:** `npm run typecheck` (`tsc --noEmit`) and `npm test` (`vitest run`) passed 100% across all 4 suites / 51 tests (`increment.test.ts`, `lock.test.ts`, `bidding.test.ts`, and `concurrency.test.ts` including the deterministic 20-concurrent-bids test).
+
+
+## 2026-11-26 — Piece 2 Build: Backend API, Realtime Hub & Background Jobs
+
+### Summary
+Built and verified Piece 2 on top of Piece 1's database schema and core bidding engine:
+- **Contracts & Dependencies (`C-001`, `C-002`):** Approved `C-001` and `C-002` in `docs/agents/CONTRACTS.md`, added `POST /api/admin/participants/:id/unban`, and installed `fastify`, `@fastify/multipart`, `ws`, and `@types/ws`.
+- **REST API (`C-001`, `D-006`–`D-010`):** Implemented shared DTOs (`shared/types.ts`), token/PIN/recovery-code crypto (`server/lib/auth.ts`), room & session services (`server/services/rooms.ts`), lot CRUD + `bytea` photo upload/streaming (`server/services/lots.ts`), settlement actions & CSV/JSON export (`server/services/settlement.ts`), notifications (`server/services/notifications.ts`), and Fastify route plugins (`server/app.ts`, `server/routes/*.ts`, `server/index.ts`).
+- **Admin Ban Bid-Replay Engine (`D-009`):** Implemented `banParticipantAndReplay` and `unbanParticipant` in `server/services/moderation.ts`, voiding banned participants' bids/proxies on live lots and deterministically replaying surviving bids in `sequence_no` order.
+- **WebSocket Hub & Background Scheduler (`C-002`, `D-003`, `D-005`):** Implemented `RealtimeHub` (`server/ws/hub.ts`) with 25s heartbeat, `clock_ping`/`clock_pong`, `lot_snapshot`, `bid_accepted`, `lot_closed`, and `notification_created`, plus `AuctionScheduler` (`server/jobs/scheduler.ts`) with startup catch-up, lock-aware 1s opening/closing sweep, and 10s `ending_soon_10m` sweep.
+- **Verification:** `npm run typecheck` (`tsc --noEmit`) and `npm test` (`vitest run`) passed 100% across all 8 suites / 60 tests (`increment.test.ts`, `lock.test.ts`, `bidding.test.ts`, `concurrency.test.ts`, `api.test.ts`, `moderation.test.ts`, `ws.test.ts`, `scheduler.test.ts`).
