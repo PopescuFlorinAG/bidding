@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS-003 · Lot Detail &amp; Live Bidding — Mock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=DM+Sans:wght@400;500;600&family=Fira+Code:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ==========================================================================
+       Tokens from docs/design/DESIGN.md (no raw hex/px outside token blocks)
+       ========================================================================== */
+    :root,
+    [data-theme="dark"] {
+      --color-bg: #090b0f;
+      --color-surface: #11151c;
+      --color-surface-elevated: #181e28;
+      --color-primary: #22c55e;
+      --color-on-primary: #051b0e;
+      --color-secondary: #b377ff;
+      --color-on-secondary: #130724;
+      --color-text: #f1f5f9;
+      --color-text-muted: #94a3b8;
+      --color-border: #626f86;
+      --color-divider: #1f2633;
+      --color-error: #f87171;
+      --color-success: #4ade80;
+      --color-warning: #fbbf24;
+
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --color-bg: #f8fafc;
+      --color-surface: #ffffff;
+      --color-surface-elevated: #f1f5f9;
+      --color-primary: #15803d;
+      --color-on-primary: #ffffff;
+      --color-secondary: #6d28d9;
+      --color-on-secondary: #ffffff;
+      --color-text: #0f172a;
+      --color-text-muted: #475569;
+      --color-border: #7c889b;
+      --color-divider: #e2e8f0;
+      --color-error: #b91c1c;
+      --color-success: #15803d;
+      --color-warning: #b45309;
+
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08);
+      color-scheme: light;
+    }
+
+    :root {
+      --font-heading: 'Bricolage Grotesque', sans-serif;
+      --font-subheading: 'Bricolage Grotesque', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-small: 'DM Sans', sans-serif;
+      --font-mono: 'Fira Code', monospace;
+
+      --text-heading-size: 24px;
+      --text-heading-lh: 32px;
+      --text-subheading-size: 18px;
+      --text-subheading-lh: 24px;
+      --text-body-size: 14px;
+      --text-body-lh: 20px;
+      --text-small-size: 12px;
+      --text-small-lh: 16px;
+
+      --space-xs: 4px;
+      --space-sm: 8px;
+      --space-md: 16px;
+      --space-lg: 24px;
+      --space-xl: 32px;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 8px;
+
+      --duration-fast: 120ms;
+      --duration-normal: 150ms;
+
+      --border-width: 1px;
+      --border-hairline: var(--border-width) solid var(--color-divider);
+      --border-control: var(--border-width) solid var(--color-border);
+      --border-active: 2px solid var(--color-primary);
+      --border-focus: 2px solid var(--color-secondary);
+      --focus-offset: 2px;
+      --hit-pointer: 36px;
+      --hit-touch: 44px;
+      --container-max: 1200px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      font-size: var(--text-body-size);
+      line-height: var(--text-body-lh);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: var(--border-focus);
+      outline-offset: var(--focus-offset);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* ==========================================================================
+       Mock Preview Toolbar (Design Review Controls)
+       ========================================================================== */
+    .mock-toolbar {
+      background: var(--color-surface-elevated);
+      border-bottom: var(--border-hairline);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .mock-toolbar-inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .mock-label {
+      font-family: var(--font-mono);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .mock-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .pill-btn {
+      min-height: var(--hit-pointer);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      border: var(--border-control);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--color-surface-elevated);
+    }
+
+    .pill-btn[aria-pressed="true"] {
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      border-color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .pill-btn.theme-toggle[aria-pressed="true"] {
+      background: var(--color-secondary);
+      color: var(--color-on-secondary);
+      border-color: var(--color-secondary);
+    }
+
+    /* ==========================================================================
+       App Top Bar
+       ========================================================================== */
+    .app-header {
+      background: var(--color-surface);
+      border-bottom: var(--border-hairline);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .app-header-inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .header-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+
+    .back-link {
+      min-height: var(--hit-pointer);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      border: var(--border-control);
+      background: transparent;
+      color: var(--color-text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background var(--duration-fast) ease;
+    }
+
+    .back-link:hover {
+      background: var(--color-surface-elevated);
+    }
+
+    .room-chip {
+      font-family: var(--font-mono);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      font-variant-numeric: tabular-nums;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-elevated);
+      border: var(--border-hairline);
+      color: var(--color-text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .conn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      border: var(--border-hairline);
+      background: var(--color-surface-elevated);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      font-weight: 500;
+    }
+
+    .conn-dot {
+      width: var(--space-sm);
+      height: var(--space-sm);
+      border-radius: var(--radius-sm);
+      background: var(--color-success);
+      flex-shrink: 0;
+    }
+
+    .conn-badge.is-disconnected {
+      border-color: var(--color-error);
+      color: var(--color-error);
+    }
+
+    .conn-badge.is-disconnected .conn-dot {
+      background: var(--color-error);
+    }
+
+    .icon-btn {
+      min-width: var(--hit-pointer);
+      min-height: var(--hit-pointer);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      border: var(--border-control);
+      background: var(--color-surface);
+      color: var(--color-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+      position: relative;
+      transition: background var(--duration-fast) ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--color-surface-elevated);
+    }
+
+    .notif-count {
+      font-family: var(--font-mono);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      font-variant-numeric: tabular-nums;
+      padding: 0 var(--space-xs);
+      border-radius: var(--radius-sm);
+      background: var(--color-secondary);
+      color: var(--color-on-secondary);
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       Main Layout (Responsive Mobile -> Tablet -> Desktop)
+       ========================================================================== */
+    .page-shell {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .banner {
+      border-radius: var(--radius-md);
+      padding: var(--space-sm) var(--space-md);
+      border: var(--border-control);
+      background: var(--color-surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .banner-main {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+
+    .banner--error {
+      border-color: var(--color-error);
+      color: var(--color-error);
+    }
+
+    .banner--success {
+      border-color: var(--color-success);
+      color: var(--color-success);
+    }
+
+    .banner--warning {
+      border-color: var(--color-warning);
+      color: var(--color-warning);
+    }
+
+    .banner-text {
+      color: var(--color-text);
+      font-size: var(--text-body-size);
+      line-height: var(--text-body-lh);
+    }
+
+    .banner-title {
+      font-weight: 600;
+      margin-right: var(--space-xs);
+    }
+
+    .lot-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .page-shell {
+        padding: var(--space-lg);
+      }
+
+      .lot-grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      }
+    }
+
+    .column-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      min-width: 0;
+    }
+
+    /* ==========================================================================
+       Cards & Panels
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: var(--space-md);
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--font-subheading);
+      font-size: var(--text-subheading-size);
+      line-height: var(--text-subheading-lh);
+      font-weight: 600;
+    }
+
+    .muted {
+      color: var(--color-text-muted);
+    }
+
+    .small-text {
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       Multi-Photo Gallery
+       ========================================================================== */
+    .gallery-stage {
+      position: relative;
+      border-radius: var(--radius-md);
+      border: var(--border-hairline);
+      background: var(--color-surface-elevated);
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gallery-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .gallery-overlay {
+      position: absolute;
+      left: var(--space-sm);
+      right: var(--space-sm);
+      bottom: var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+
+    .gallery-caption {
+      pointer-events: auto;
+      background: var(--color-surface);
+      border: var(--border-control);
+      border-radius: var(--radius-sm);
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      color: var(--color-text);
+    }
+
+    .gallery-nav {
+      pointer-events: auto;
+      display: flex;
+      gap: var(--space-xs);
+    }
+
+    .thumb-strip {
+      margin-top: var(--space-sm);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .thumb-btn {
+      padding: var(--space-xs);
+      border-radius: var(--radius-md);
+      border: var(--border-control);
+      background: var(--color-surface-elevated);
+      cursor: pointer;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color var(--duration-fast) ease, transform var(--duration-fast) ease;
+    }
+
+    .thumb-btn:hover {
+      border-color: var(--color-text-muted);
+    }
+
+    .thumb-btn[aria-pressed="true"] {
+      border: var(--border-active);
+    }
+
+    .thumb-btn svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: var(--radius-sm);
+    }
+
+    /* ==========================================================================
+       Lot Header, Metadata & Lore
+       ========================================================================== */
+    .lot-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .lot-title {
+      margin: 0;
+      font-family: var(--font-heading);
+      font-size: var(--text-heading-size);
+      line-height: var(--text-heading-lh);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .watch-btn {
+      min-height: var(--hit-pointer);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--radius-md);
+      border: var(--border-control);
+      background: var(--color-surface-elevated);
+      color: var(--color-text);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+    }
+
+    .watch-btn[aria-pressed="true"] {
+      border-color: var(--color-secondary);
+      color: var(--color-secondary);
+    }
+
+    .badge-row {
+      margin-top: var(--space-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      font-weight: 500;
+      border: var(--border-hairline);
+      background: var(--color-surface-elevated);
+      color: var(--color-text);
+    }
+
+    .badge--live {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .badge--proxy {
+      border-color: var(--color-secondary);
+      color: var(--color-secondary);
+    }
+
+    .badge--warning {
+      border-color: var(--color-warning);
+      color: var(--color-warning);
+    }
+
+    .badge--success {
+      border-color: var(--color-success);
+      color: var(--color-success);
+    }
+
+    .badge--error {
+      border-color: var(--color-error);
+      color: var(--color-error);
+    }
+
+    .meta-grid {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-md);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 0;
+    }
+
+    .meta-value {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .lore-body {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      overflow-wrap: anywhere;
+    }
+
+    .lore-body p {
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       Right Column: Countdown, Bidding Controls & Proxy Engine
+       ========================================================================== */
+    .timer-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .timer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .countdown-value {
+      font-family: var(--font-mono);
+      font-size: var(--text-heading-size);
+      line-height: var(--text-heading-lh);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      transition: color var(--duration-fast) ease;
+    }
+
+    .countdown-value.is-sniping {
+      color: var(--color-warning);
+    }
+
+    .anti-snipe-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding: var(--space-sm);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-elevated);
+      border: var(--border-hairline);
+    }
+
+    .price-block {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-elevated);
+      border: var(--border-hairline);
+      margin-bottom: var(--space-md);
+    }
+
+    .price-metric {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 0;
+    }
+
+    .price-big {
+      font-family: var(--font-mono);
+      font-size: var(--text-heading-size);
+      line-height: var(--text-heading-lh);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .status-pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border-radius: var(--radius-md);
+      border: var(--border-control);
+      margin-bottom: var(--space-md);
+    }
+
+    .status-pill-bar.is-leading {
+      border-color: var(--color-success);
+    }
+
+    .status-pill-bar.is-outbid {
+      border-color: var(--color-error);
+    }
+
+    .status-pill-bar.is-neutral {
+      border-color: var(--color-border);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+      padding: var(--space-xs);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-elevated);
+      border: var(--border-hairline);
+      margin-bottom: var(--space-md);
+    }
+
+    .mode-tab {
+      min-height: var(--hit-pointer);
+      border: none;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--color-text-muted);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background var(--duration-fast) ease, color var(--duration-fast) ease;
+    }
+
+    .mode-tab[aria-selected="true"] {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: var(--border-hairline);
+      font-weight: 600;
+    }
+
+    .bid-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .input-row {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: stretch;
+    }
+
+    @media (max-width: 639px) {
+      .input-row {
+        flex-direction: column;
+      }
+
+      .pill-btn,
+      .back-link,
+      .icon-btn,
+      .watch-btn,
+      .mode-tab,
+      .btn-primary,
+      .btn-secondary {
+        min-height: var(--hit-touch);
+      }
+    }
+
+    .input-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      border: var(--border-control);
+      border-radius: var(--radius-sm);
+      background: var(--color-bg);
+      padding: 0 var(--space-sm);
+      min-height: var(--hit-touch);
+      transition: border-color var(--duration-fast) ease;
+    }
+
+    .input-wrap.has-error {
+      border-color: var(--color-error);
+    }
+
+    .input-wrap input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-subheading-size);
+      line-height: var(--text-subheading-lh);
+      outline: none;
+    }
+
+    .input-unit {
+      color: var(--color-text-muted);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      margin-left: var(--space-xs);
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      min-height: var(--hit-touch);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-primary);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      white-space: nowrap;
+      transition: opacity var(--duration-fast) ease, transform var(--duration-fast) ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      opacity: 0.92;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      min-height: var(--hit-pointer);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--radius-md);
+      border: var(--border-control);
+      background: var(--color-surface-elevated);
+      color: var(--color-text);
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background var(--duration-fast) ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--color-surface);
+    }
+
+    .btn-secondary[aria-pressed="true"] {
+      border-color: var(--color-success);
+      color: var(--color-success);
+    }
+
+    .quick-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .field-error {
+      color: var(--color-error);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .proxy-callout {
+      padding: var(--space-sm);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-elevated);
+      border: 1px solid var(--color-secondary);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* ==========================================================================
+       Bid History Table (Compact Trading-Desk Log)
+       ========================================================================== */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      border-bottom: var(--border-hairline);
+    }
+
+    .history-row:last-child {
+      border-bottom: none;
+    }
+
+    .history-seq {
+      font-family: var(--font-mono);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      color: var(--color-text-muted);
+    }
+
+    .history-bidder {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .history-amount {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .history-time {
+      font-family: var(--font-mono);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-lh);
+      font-variant-numeric: tabular-nums;
+      color: var(--color-text-muted);
+    }
+
+    .empty-box {
+      padding: var(--space-lg) var(--space-md);
+      text-align: center;
+      border: var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-elevated);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* ==========================================================================
+       Post-Close Settlement Panel
+       ========================================================================== */
+    .settlement-card {
+      border: 1px solid var(--color-success);
+    }
+
+    .settlement-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-elevated);
+      border: var(--border-hairline);
+      margin-bottom: var(--space-md);
+    }
+
+    .dm-box {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-elevated);
+      border: var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .handle-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .settlement-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* ==========================================================================
+       Loading Skeleton State (matches final layout geometry)
+       ========================================================================== */
+    .skeleton {
+      border-radius: var(--radius-sm);
+      background: var(--color-surface-elevated);
+      border: var(--border-hairline);
+      display: block;
+    }
+
+    .skel-stage {
+      aspect-ratio: 16 / 10;
+      width: 100%;
+    }
+
+    .skel-line {
+      height: var(--space-md);
+      width: 100%;
+    }
+
+    .skel-line--short {
+      width: 45%;
+    }
+
+    .skel-line--med {
+      width: 72%;
+    }
+
+    .skel-box {
+      height: calc(var(--space-xl) * 2);
+      width: 100%;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       Mock Preview Toolbar (Theme + State Switcher)
+       ======================================================================== -->
+  <div class="mock-toolbar" role="region" aria-label="Mock preview controls">
+    <div class="mock-toolbar-inner">
+      <div class="mock-label">
+        <span>DS-003</span>
+        <span>·</span>
+        <span>Lot Detail &amp; Live Bidding Mock</span>
+      </div>
+      <div class="mock-controls">
+        <button class="pill-btn theme-toggle" type="button" data-theme-btn="dark" aria-pressed="true">Dark</button>
+        <button class="pill-btn theme-toggle" type="button" data-theme-btn="light" aria-pressed="false">Light</button>
+        <button class="pill-btn" type="button" data-state-btn="leading" aria-pressed="true">Live · Leading</button>
+        <button class="pill-btn" type="button" data-state-btn="outbid" aria-pressed="false">Live · Outbid</button>
+        <button class="pill-btn" type="button" data-state-btn="empty" aria-pressed="false">Empty (No Bids)</button>
+        <button class="pill-btn" type="button" data-state-btn="loading" aria-pressed="false">Loading</button>
+        <button class="pill-btn" type="button" data-state-btn="error" aria-pressed="false">Error / Disconnected</button>
+        <button class="pill-btn" type="button" data-state-btn="won" aria-pressed="false">Closed · Won</button>
+        <button class="pill-btn" type="button" data-state-btn="long" aria-pressed="false">Long Text</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       App Header
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="header-left">
+        <button class="back-link" type="button" aria-label="Back to Auction Catalog">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Auction Catalog</span>
+        </button>
+        <span class="room-chip">ROOM · SAMPLE-01</span>
+      </div>
+      <div class="header-right">
+        <div id="connBadge" class="conn-badge" role="status" aria-live="polite">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="connText">Live · Synced (+18ms)</span>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Open Notifications (2 unread)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2a4 4 0 0 0-4 4v2.5L2.8 10.7a.5.5 0 0 0 .4.8h9.6a.5.5 0 0 0 .4-.8L12 8.5V6a4 4 0 0 0-4-4Z" stroke="currentColor" stroke-width="1.5" />
+            <path d="M6.5 12.5a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <span class="notif-count">2</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       Main Content
+       ======================================================================== -->
+  <main class="page-shell">
+    <!-- Top State Banner (Disconnected / Outbid / Won / Anti-Sniping) -->
+    <div id="topBanner" class="banner banner--warning" role="status" aria-live="polite">
+      <div class="banner-main">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.6" />
+          <path d="M9 5.5V9.5L11.5 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <div class="banner-text">
+          <span class="banner-title" id="bannerTitle">Anti-Sniping Extended (+2 min):</span>
+          <span id="bannerBody">A Bid arrived in the final 2 minutes. Lot closing time moved to 20:47:00 UTC.</span>
+        </div>
+      </div>
+      <button id="bannerAction" class="btn-secondary is-hidden" type="button">Resync Lot</button>
+    </div>
+
+    <!-- Loading Skeleton View -->
+    <section id="loadingView" class="lot-grid is-hidden" aria-label="Loading lot details">
+      <div class="column-stack">
+        <div class="card">
+          <span class="skeleton skel-stage"></span>
+          <div class="thumb-strip">
+            <span class="skeleton skel-box"></span>
+            <span class="skeleton skel-box"></span>
+            <span class="skeleton skel-box"></span>
+            <span class="skeleton skel-box"></span>
+          </div>
+        </div>
+        <div class="card column-stack">
+          <span class="skeleton skel-line skel-line--med"></span>
+          <span class="skeleton skel-line skel-line--short"></span>
+          <span class="skeleton skel-line"></span>
+          <span class="skeleton skel-line"></span>
+        </div>
+      </div>
+      <div class="column-stack">
+        <div class="card column-stack">
+          <span class="skeleton skel-line skel-line--short"></span>
+          <span class="skeleton skel-box"></span>
+          <span class="skeleton skel-line"></span>
+          <span class="skeleton skel-box"></span>
+        </div>
+        <div class="card column-stack">
+          <span class="skeleton skel-line skel-line--med"></span>
+          <span class="skeleton skel-line"></span>
+          <span class="skeleton skel-line"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Loaded Lot Detail View -->
+    <section id="loadedView" class="lot-grid" aria-label="Lot detail and live bidding">
+      <!-- Left Column: Multi-Photo Gallery + Metadata + Lore -->
+      <div class="column-stack">
+        <article class="card" aria-label="Lot photos">
+          <div class="gallery-stage">
+            <div id="galleryMainArt" style="width:100%;height:100%;"></div>
+            <div class="gallery-overlay">
+              <span id="galleryCaption" class="gallery-caption">1 / 4 · Primary Relic Illustration</span>
+              <div class="gallery-nav">
+                <button id="prevPhotoBtn" class="icon-btn" type="button" aria-label="Previous photo">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+                <button id="nextPhotoBtn" class="icon-btn" type="button" aria-label="Next photo">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M6 12L10 8L6 4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="thumb-strip" role="group" aria-label="Photo thumbnails">
+            <button class="thumb-btn" type="button" data-photo-idx="0" aria-pressed="true" aria-label="Select photo 1: Primary Relic Illustration"></button>
+            <button class="thumb-btn" type="button" data-photo-idx="1" aria-pressed="false" aria-label="Select photo 2: In-Game Tooltip Screenshot"></button>
+            <button class="thumb-btn" type="button" data-photo-idx="2" aria-pressed="false" aria-label="Select photo 3: Enchantment Rune Detail"></button>
+            <button class="thumb-btn" type="button" data-photo-idx="3" aria-pressed="false" aria-label="Select photo 4: Provenance Seal"></button>
+          </div>
+        </article>
+
+        <article class="card" aria-label="Lot details and lore">
+          <div class="lot-title-row">
+            <h1 id="lotTitle" class="lot-title">Chrono-Core Relic · Mint Condition (Sample Lot)</h1>
+            <button id="watchBtn" class="watch-btn" type="button" aria-pressed="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3.5 2.5h9a.5.5 0 0 1 .5.5v10.5L8 10.5l-5 3V3a.5.5 0 0 1 .5-.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+              </svg>
+              <span id="watchLabel">Watching</span>
+            </button>
+          </div>
+
+          <div class="badge-row">
+            <span id="lotStatusBadge" class="badge badge--live">LIVE LOT</span>
+            <span class="badge badge--proxy">Tiered Increment</span>
+            <span class="badge badge--warning">Anti-Sniping +2 min</span>
+            <span class="badge">No Reserve Price</span>
+          </div>
+
+          <div class="meta-grid">
+            <div class="meta-item">
+              <span class="small-text muted">Seller</span>
+              <span id="sellerText" class="meta-value">Masked until close</span>
+            </div>
+            <div class="meta-item">
+              <span class="small-text muted">Starting Price</span>
+              <span id="startingPriceText" class="meta-value mono">100 Tokens</span>
+            </div>
+            <div class="meta-item">
+              <span class="small-text muted">Minimum Increment</span>
+              <span id="incrementRuleText" class="meta-value">Tiered (+5 at 100–499)</span>
+            </div>
+            <div class="meta-item">
+              <span class="small-text muted">Schedule (Server UTC)</span>
+              <span id="scheduleText" class="meta-value small-text mono">Nov 24 – Nov 26 · 20:47</span>
+            </div>
+          </div>
+
+          <div class="lore-body">
+            <h2 class="section-title">Description &amp; Lore</h2>
+            <div id="loreParagraphs"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Right Column: Synced Timer + Bid Controls + Settlement + History -->
+      <div class="column-stack">
+        <!-- Timer Card -->
+        <section class="card timer-panel" aria-label="Server-synchronized countdown">
+          <div class="timer-top">
+            <div>
+              <div class="small-text muted">Time Remaining (Server Clock)</div>
+              <div id="countdownText" class="countdown-value is-sniping">00:01:42</div>
+            </div>
+            <div class="meta-item" style="text-align:right;">
+              <span class="small-text muted">Authoritative Close</span>
+              <span id="endsAtText" class="mono small-text">Ends at 20:47:00 UTC</span>
+            </div>
+          </div>
+          <div class="anti-snipe-row">
+            <span id="antiSnipeText" class="small-text">
+              Within final <strong>2 min</strong>: each valid Bid extends close by <strong>+2 min</strong> (once per Bid).
+            </span>
+            <span id="antiSnipeBadge" class="badge badge--warning">Extended ×1 (+2m)</span>
+          </div>
+        </section>
+
+        <!-- Bidding Card (hidden or locked when closed) -->
+        <section id="biddingCard" class="card" aria-label="Place Bid or Proxy Bid">
+          <div class="price-block">
+            <div class="price-metric">
+              <span id="priceLabel" class="small-text muted">Current Winning Bid</span>
+              <span id="currentPriceText" class="price-big">245 Tokens</span>
+              <span id="leaderLabelText" class="small-text muted">Leader: Bidder 3 (You)</span>
+            </div>
+            <div class="price-metric">
+              <span class="small-text muted">Next Minimum Bid</span>
+              <span id="nextMinText" class="price-big" style="color:var(--color-text);">250 Tokens</span>
+              <span id="tierHintText" class="small-text muted">Current tier: 100–499 (+5)</span>
+            </div>
+          </div>
+
+          <div id="bidderStatusBar" class="status-pill-bar is-leading">
+            <span id="bidderStatusText" class="small-text" style="font-weight:600;">
+              You hold the lead via Proxy Bid (Max ceiling: 300 Tokens)
+            </span>
+            <span id="proxyStatusBadge" class="badge badge--proxy">Proxy Active · 300</span>
+          </div>
+
+          <div class="mode-tabs" role="tablist" aria-label="Bidding mode">
+            <button id="tabManual" class="mode-tab" type="button" role="tab" aria-selected="false">Manual Bid</button>
+            <button id="tabProxy" class="mode-tab" type="button" role="tab" aria-selected="true">Proxy Bid (Auto-Max)</button>
+          </div>
+
+          <form class="bid-form" onsubmit="return false;">
+            <label for="bidAmountInput" class="small-text muted" id="inputModeLabel">
+              Your maximum Proxy Bid ceiling (integer Tokens)
+            </label>
+            <div class="input-row">
+              <div id="bidInputWrap" class="input-wrap">
+                <input id="bidAmountInput" type="number" step="1" min="1" value="300" aria-describedby="bidHelperText bidErrorText" />
+                <span class="input-unit">Tokens</span>
+              </div>
+              <button id="submitBidBtn" class="btn-primary" type="submit">Update Proxy Max</button>
+            </div>
+
+            <div id="bidErrorText" class="field-error is-hidden" role="alert">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.4" />
+                <path d="M7 4v3.5M7 9.8v.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+              </svg>
+              <span id="bidErrorMsg">Enter an integer of at least 250 Tokens (current 245 + 5 tier step).</span>
+            </div>
+
+            <div class="quick-steps" aria-label="Quick increment amounts">
+              <button class="pill-btn" type="button" data-quick-add="0">Min (250)</button>
+              <button class="pill-btn" type="button" data-quick-add="10">+10 (255)</button>
+              <button class="pill-btn" type="button" data-quick-add="25">+25 (270)</button>
+              <button class="pill-btn" type="button" data-quick-add="55">+55 (300)</button>
+            </div>
+
+            <div id="bidHelperText" class="proxy-callout">
+              <strong>How Proxy Bidding works:</strong>
+              <span>
+                The engine bids only as high as needed (using the current Increment Tier) up to your ceiling. Equal Proxy Bids keep the earlier Bidder in the lead.
+              </span>
+            </div>
+          </form>
+        </section>
+
+        <!-- Post-Close Settlement Card (visible in Closed · Won state) -->
+        <section id="settlementCard" class="card settlement-card is-hidden" aria-label="Post-close Settlement instructions">
+          <div class="card-header">
+            <h2 id="settlementHeading" class="section-title">Settlement · You Won This Lot</h2>
+            <span id="settlementStatusBadge" class="badge badge--warning">Pending Payment</span>
+          </div>
+
+          <div class="mode-tabs" role="tablist" aria-label="Settlement role preview">
+            <button id="roleWinnerTab" class="mode-tab" type="button" role="tab" aria-selected="true">Winner View (Read-Only)</button>
+            <button id="roleSellerTab" class="mode-tab" type="button" role="tab" aria-selected="false">Seller / Admin Controls</button>
+          </div>
+
+          <div class="settlement-summary">
+            <div class="meta-item">
+              <span class="small-text muted">Winning Bid</span>
+              <span class="meta-value mono" style="color:var(--color-success);">310 Tokens</span>
+            </div>
+            <div class="meta-item">
+              <span class="small-text muted">Organization Fee (0%)</span>
+              <span class="meta-value mono">0 Tokens</span>
+            </div>
+            <div class="meta-item">
+              <span class="small-text muted">Payment Deadline (24h)</span>
+              <span class="meta-value mono small-text">Nov 27 · 20:47 UTC</span>
+            </div>
+          </div>
+
+          <div class="dm-box">
+            <div class="handle-row">
+              <div>
+                <span id="settlementHandleLabel" class="small-text muted">Seller Discord Handle (revealed after close)</span>
+                <div id="settlementSellerHandle" class="mono">@valen_rp</div>
+              </div>
+              <button id="copyHandleBtn" class="btn-secondary" type="button">Copy Handle</button>
+            </div>
+            <div id="settlementInstructions" class="small-text muted">
+              DM <strong class="mono">@valen_rp</strong> on Discord within 24 hours to transfer <strong>310 Tokens</strong> and coordinate RP item handover. The Seller or Admin updates payment and handover status below.
+            </div>
+          </div>
+
+          <div id="settlementReadOnlyNote" class="small-text muted">
+            Read-only status for Winner: awaiting Seller / Admin confirmation of <strong>Paid</strong> and <strong>Handed Over</strong>.
+          </div>
+
+          <div id="settlementActions" class="settlement-actions is-hidden" aria-label="Seller or Admin settlement status actions">
+            <button id="markPaidBtn" class="btn-secondary" type="button" aria-pressed="false">Mark Paid</button>
+            <button id="markHandedBtn" class="btn-secondary" type="button" aria-pressed="false" disabled>Mark Handed Over</button>
+          </div>
+        </section>
+
+        <!-- Anonymized Live Bid History -->
+        <section class="card" aria-label="Anonymized live bid history">
+          <div class="card-header">
+            <h2 class="section-title">Bid History (Anonymized)</h2>
+            <span id="bidCountLabel" class="small-text muted mono">5 events</span>
+          </div>
+
+          <div id="historyEmpty" class="empty-box is-hidden">
+            <span class="section-title">No Bids Placed Yet</span>
+            <span class="small-text muted">
+              Be the first Bidder. Opening Bids start at 100 Tokens (or set a Proxy Bid ceiling above 100 Tokens).
+            </span>
+          </div>
+
+          <div id="historyList" class="history-list"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+
+      const photos = [
+        {
+          caption: "1 / 4 · Primary Relic Illustration",
+          label: "RELIC · PRIMARY",
+          accent: "var(--color-primary)",
+          secondary: "var(--color-secondary)",
+          variant: 0
+        },
+        {
+          caption: "2 / 4 · In-Game Tooltip Screenshot",
+          label: "STATS · +12 CHRONO",
+          accent: "var(--color-secondary)",
+          secondary: "var(--color-primary)",
+          variant: 1
+        },
+        {
+          caption: "3 / 4 · Enchantment Rune Detail",
+          label: "RUNE · INSCRIPTION",
+          accent: "var(--color-warning)",
+          secondary: "var(--color-primary)",
+          variant: 2
+        },
+        {
+          caption: "4 / 4 · Provenance Seal",
+          label: "SEAL · VERIFIED RP",
+          accent: "var(--color-success)",
+          secondary: "var(--color-secondary)",
+          variant: 3
+        }
+      ];
+
+      function renderPhotoSvg(p, compact) {
+        const strokeW = compact ? 3 : 2;
+        if (p.variant === 0) {
+          return `<svg viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.caption}">
+            <rect width="400" height="250" fill="var(--color-surface-elevated)" />
+            <circle cx="200" cy="125" r="74" stroke="${p.accent}" stroke-width="${strokeW}" stroke-opacity="0.7" />
+            <circle cx="200" cy="125" r="48" stroke="${p.secondary}" stroke-width="${strokeW}" stroke-dasharray="6 6" />
+            <polygon points="200,66 244,125 200,184 156,125" stroke="${p.accent}" stroke-width="${strokeW}" fill="var(--color-surface)" />
+            <circle cx="200" cy="125" r="14" fill="${p.accent}" />
+            ${compact ? "" : `<text x="200" y="226" text-anchor="middle" fill="var(--color-text-muted)" font-family="var(--font-mono)" font-size="var(--text-small-size)">${p.label}</text>`}
+          </svg>`;
+        }
+        if (p.variant === 1) {
+          return `<svg viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.caption}">
+            <rect width="400" height="250" fill="var(--color-surface-elevated)" />
+            <rect x="64" y="42" width="272" height="156" rx="8" fill="var(--color-surface)" stroke="${p.accent}" stroke-width="${strokeW}" />
+            <rect x="86" y="64" width="140" height="14" rx="4" fill="${p.accent}" fill-opacity="0.8" />
+            <rect x="86" y="92" width="220" height="10" rx="4" fill="var(--color-border)" />
+            <rect x="86" y="112" width="180" height="10" rx="4" fill="var(--color-border)" />
+            <rect x="86" y="146" width="96" height="28" rx="4" stroke="${p.secondary}" stroke-width="${strokeW}" />
+            ${compact ? "" : `<text x="200" y="226" text-anchor="middle" fill="var(--color-text-muted)" font-family="var(--font-mono)" font-size="var(--text-small-size)">${p.label}</text>`}
+          </svg>`;
+        }
+        if (p.variant === 2) {
+          return `<svg viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.caption}">
+            <rect width="400" height="250" fill="var(--color-surface-elevated)" />
+            <path d="M120 175 L200 48 L280 175 Z" stroke="${p.accent}" stroke-width="${strokeW}" fill="var(--color-surface)" />
+            <circle cx="200" cy="132" r="28" stroke="${p.secondary}" stroke-width="${strokeW}" />
+            <path d="M200 94 V170 M162 132 H238" stroke="${p.accent}" stroke-width="${strokeW}" />
+            ${compact ? "" : `<text x="200" y="226" text-anchor="middle" fill="var(--color-text-muted)" font-family="var(--font-mono)" font-size="var(--text-small-size)">${p.label}</text>`}
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 400 250" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${p.caption}">
+          <rect width="400" height="250" fill="var(--color-surface-elevated)" />
+          <rect x="125" y="48" width="150" height="144" rx="8" stroke="${p.accent}" stroke-width="${strokeW}" fill="var(--color-surface)" />
+          <path d="M168 120 L190 142 L234 96" stroke="${p.accent}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          ${compact ? "" : `<text x="200" y="226" text-anchor="middle" fill="var(--color-text-muted)" font-family="var(--font-mono)" font-size="var(--text-small-size)">${p.label}</text>`}
+        </svg>`;
+      }
+
+      let activePhoto = 0;
+      function updateGallery(idx) {
+        activePhoto = (idx + photos.length) % photos.length;
+        const p = photos[activePhoto];
+        document.getElementById("galleryMainArt").innerHTML = renderPhotoSvg(p, false);
+        document.getElementById("galleryCaption").textContent = p.caption;
+        document.querySelectorAll("[data-photo-idx]").forEach((btn) => {
+          const i = Number(btn.getAttribute("data-photo-idx"));
+          btn.setAttribute("aria-pressed", String(i === activePhoto));
+        });
+      }
+
+      document.querySelectorAll("[data-photo-idx]").forEach((btn) => {
+        const i = Number(btn.getAttribute("data-photo-idx"));
+        btn.innerHTML = renderPhotoSvg(photos[i], true);
+        btn.addEventListener("click", () => updateGallery(i));
+      });
+      document.getElementById("prevPhotoBtn").addEventListener("click", () => updateGallery(activePhoto - 1));
+      document.getElementById("nextPhotoBtn").addEventListener("click", () => updateGallery(activePhoto + 1));
+      updateGallery(0);
+
+      // Theme switching
+      document.querySelectorAll("[data-theme-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const theme = btn.getAttribute("data-theme-btn");
+          root.setAttribute("data-theme", theme);
+          document.querySelectorAll("[data-theme-btn]").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+        });
+      });
+
+      // Watchlist toggle
+      const watchBtn = document.getElementById("watchBtn");
+      const watchLabel = document.getElementById("watchLabel");
+      watchBtn.addEventListener("click", () => {
+        const next = watchBtn.getAttribute("aria-pressed") !== "true";
+        watchBtn.setAttribute("aria-pressed", String(next));
+        watchLabel.textContent = next ? "Watching" : "Watch Lot";
+      });
+
+      // Manual vs Proxy mode tabs
+      let bidMode = "proxy";
+      const tabManual = document.getElementById("tabManual");
+      const tabProxy = document.getElementById("tabProxy");
+      const inputModeLabel = document.getElementById("inputModeLabel");
+      const submitBidBtn = document.getElementById("submitBidBtn");
+
+      function setBidMode(mode) {
+        bidMode = mode;
+        tabManual.setAttribute("aria-selected", String(mode === "manual"));
+        tabProxy.setAttribute("aria-selected", String(mode === "proxy"));
+        if (mode === "manual") {
+          inputModeLabel.textContent = "Exact Bid amount (integer Tokens >= next minimum)";
+          submitBidBtn.textContent = "Place Bid";
+        } else {
+          inputModeLabel.textContent = "Your maximum Proxy Bid ceiling (integer Tokens)";
+          submitBidBtn.textContent = "Set Proxy Max";
+        }
+      }
+      tabManual.addEventListener("click", () => setBidMode("manual"));
+      tabProxy.addEventListener("click", () => setBidMode("proxy"));
+
+      // Quick increment buttons (updated per state)
+      let currentMinBid = 250;
+      let currentBasePrice = 245;
+      function updateQuickSteps(basePrice, minBid) {
+        currentBasePrice = basePrice;
+        currentMinBid = minBid;
+        document.querySelectorAll("[data-quick-add]").forEach((btn) => {
+          const delta = Number(btn.getAttribute("data-quick-add"));
+          const target = delta === 0 ? minBid : basePrice + delta;
+          btn.textContent = delta === 0 ? `Min (${target})` : `+${delta} (${target})`;
+        });
+      }
+
+      document.querySelectorAll("[data-quick-add]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const delta = Number(btn.getAttribute("data-quick-add"));
+          const input = document.getElementById("bidAmountInput");
+          input.value = String(delta === 0 ? currentMinBid : currentBasePrice + delta);
+        });
+      });
+
+      // Settlement role view + actions (Winner read-only vs Seller/Admin controls)
+      const roleWinnerTab = document.getElementById("roleWinnerTab");
+      const roleSellerTab = document.getElementById("roleSellerTab");
+      const settlementHeading = document.getElementById("settlementHeading");
+      const settlementHandleLabel = document.getElementById("settlementHandleLabel");
+      const settlementSellerHandle = document.getElementById("settlementSellerHandle");
+      const settlementInstructions = document.getElementById("settlementInstructions");
+      const settlementReadOnlyNote = document.getElementById("settlementReadOnlyNote");
+      const settlementActions = document.getElementById("settlementActions");
+      const markPaidBtn = document.getElementById("markPaidBtn");
+      const markHandedBtn = document.getElementById("markHandedBtn");
+      const settlementBadge = document.getElementById("settlementStatusBadge");
+      const copyHandleBtn = document.getElementById("copyHandleBtn");
+
+      function setSettlementRole(role) {
+        const isSeller = role === "seller";
+        roleWinnerTab.setAttribute("aria-selected", String(!isSeller));
+        roleSellerTab.setAttribute("aria-selected", String(isSeller));
+        settlementReadOnlyNote.classList.toggle("is-hidden", isSeller);
+        settlementActions.classList.toggle("is-hidden", !isSeller);
+        if (isSeller) {
+          settlementHeading.textContent = "Settlement · Seller / Admin";
+          settlementHandleLabel.textContent = "Winner Discord Handle (revealed after close)";
+          settlementSellerHandle.textContent = "@kael_chronicles";
+          settlementInstructions.innerHTML =
+            'Coordinate with Winner <strong class="mono">@kael_chronicles</strong> on Discord within 24 hours for <strong>310 Tokens</strong> and RP item handover, then update status below.';
+        } else {
+          settlementHeading.textContent = "Settlement · You Won This Lot";
+          settlementHandleLabel.textContent = "Seller Discord Handle (revealed after close)";
+          settlementSellerHandle.textContent = "@valen_rp";
+          settlementInstructions.innerHTML =
+            'DM <strong class="mono">@valen_rp</strong> on Discord within 24 hours to transfer <strong>310 Tokens</strong> and coordinate RP item handover. The Seller or Admin updates payment and handover status below.';
+        }
+      }
+
+      roleWinnerTab.addEventListener("click", () => setSettlementRole("winner"));
+      roleSellerTab.addEventListener("click", () => setSettlementRole("seller"));
+      setSettlementRole("winner");
+
+      markPaidBtn.addEventListener("click", () => {
+        const paid = markPaidBtn.getAttribute("aria-pressed") !== "true";
+        markPaidBtn.setAttribute("aria-pressed", String(paid));
+        markPaidBtn.textContent = paid ? "Paid ✓" : "Mark Paid";
+        markHandedBtn.disabled = !paid;
+        if (!paid) {
+          markHandedBtn.setAttribute("aria-pressed", "false");
+          markHandedBtn.textContent = "Mark Handed Over";
+          settlementBadge.className = "badge badge--warning";
+          settlementBadge.textContent = "Pending Payment";
+        } else {
+          settlementBadge.className = "badge badge--success";
+          settlementBadge.textContent = "Paid · Awaiting Handover";
+        }
+      });
+
+      markHandedBtn.addEventListener("click", () => {
+        const handed = markHandedBtn.getAttribute("aria-pressed") !== "true";
+        markHandedBtn.setAttribute("aria-pressed", String(handed));
+        markHandedBtn.textContent = handed ? "Handed Over ✓" : "Mark Handed Over";
+        settlementBadge.className = "badge badge--success";
+        settlementBadge.textContent = handed ? "Settled · Paid & Handed Over" : "Paid · Awaiting Handover";
+      });
+
+      copyHandleBtn.addEventListener("click", () => {
+        copyHandleBtn.textContent = "Copied";
+        setTimeout(() => { copyHandleBtn.textContent = "Copy Handle"; }, 1200);
+      });
+
+      // State definitions
+      const defaultLore = [
+        "Recovered from the lower vault after the Solstice Event. Emits a faint emerald resonance whenever a guild chronometer shifts.",
+        "Includes full provenance seal and in-character transfer certificate upon Settlement via Discord DM."
+      ];
+
+      const longLore = [
+        "Recovered from the Obsidian Archive beneath Sector-9 after the Third Astral Convergence, this relic carries engraved boundary coordinates spanning twelve allied factions, three abandoned outposts, and an unbroken chain of custody documented across seventy-two guild expeditions.",
+        "Roleplay rules note: carrying this artifact inside neutral sanctuary zones grants ceremonial precedence during council votes, while the inscribed telemetry core must be attuned by the new custodian within twenty-four hours of Discord DM handover.",
+        "Lore appendix: previous keepers recorded subtle harmonic resonance whenever competing Bidders trigger an Anti-Sniping extension in the closing moments of a three-day Room Auction."
+      ];
+
+      const defaultHistory = [
+        { seq: "#05", bidder: "Bidder 3", isYou: true, auto: true, amount: "245 Tokens", time: "20:45:02" },
+        { seq: "#04", bidder: "Bidder 2", isYou: false, auto: false, amount: "240 Tokens", time: "20:45:02" },
+        { seq: "#03", bidder: "Bidder 3", isYou: true, auto: true, amount: "215 Tokens", time: "20:39:14" },
+        { seq: "#02", bidder: "Bidder 1", isYou: false, auto: false, amount: "210 Tokens", time: "20:39:10" },
+        { seq: "#01", bidder: "Bidder 3", isYou: true, auto: false, amount: "100 Tokens", time: "18:10:05" }
+      ];
+
+      function renderHistory(rows) {
+        const list = document.getElementById("historyList");
+        const empty = document.getElementById("historyEmpty");
+        document.getElementById("bidCountLabel").textContent = `${rows.length} events`;
+        if (rows.length === 0) {
+          list.innerHTML = "";
+          empty.classList.remove("is-hidden");
+          return;
+        }
+        empty.classList.add("is-hidden");
+        list.innerHTML = rows.map((r) => `
+          <div class="history-row">
+            <span class="history-seq">${r.seq}</span>
+            <div class="history-bidder">
+              <span style="font-weight:${r.isYou ? "600" : "500"};">${r.bidder}${r.isYou ? " (You)" : ""}</span>
+              ${r.auto ? `<span class="badge badge--proxy">Auto-Bid</span>` : ""}
+            </div>
+            <span class="history-amount">${r.amount}</span>
+            <span class="history-time">${r.time}</span>
+          </div>
+        `).join("");
+      }
+
+      function applyState(state) {
+        const loadingView = document.getElementById("loadingView");
+        const loadedView = document.getElementById("loadedView");
+        const topBanner = document.getElementById("topBanner");
+        const bannerTitle = document.getElementById("bannerTitle");
+        const bannerBody = document.getElementById("bannerBody");
+        const bannerAction = document.getElementById("bannerAction");
+        const connBadge = document.getElementById("connBadge");
+        const connText = document.getElementById("connText");
+        const biddingCard = document.getElementById("biddingCard");
+        const settlementCard = document.getElementById("settlementCard");
+        const bidErrorText = document.getElementById("bidErrorText");
+        const bidInputWrap = document.getElementById("bidInputWrap");
+        const submitBtn = document.getElementById("submitBidBtn");
+        const countdownText = document.getElementById("countdownText");
+        const endsAtText = document.getElementById("endsAtText");
+        const antiSnipeBadge = document.getElementById("antiSnipeBadge");
+        const lotStatusBadge = document.getElementById("lotStatusBadge");
+        const bidderStatusBar = document.getElementById("bidderStatusBar");
+        const bidderStatusText = document.getElementById("bidderStatusText");
+        const proxyStatusBadge = document.getElementById("proxyStatusBadge");
+        const lotTitle = document.getElementById("lotTitle");
+        const sellerText = document.getElementById("sellerText");
+        const priceLabel = document.getElementById("priceLabel");
+        const currentPriceText = document.getElementById("currentPriceText");
+        const leaderLabelText = document.getElementById("leaderLabelText");
+        const nextMinText = document.getElementById("nextMinText");
+        const bidAmountInput = document.getElementById("bidAmountInput");
+        const loreParagraphs = document.getElementById("loreParagraphs");
+
+        // Reset shared defaults
+        loadingView.classList.add("is-hidden");
+        loadedView.classList.remove("is-hidden");
+        biddingCard.classList.remove("is-hidden");
+        settlementCard.classList.add("is-hidden");
+        bidErrorText.classList.add("is-hidden");
+        bidInputWrap.classList.remove("has-error");
+        submitBtn.disabled = false;
+        bannerAction.classList.add("is-hidden");
+        connBadge.classList.remove("is-disconnected");
+        connText.textContent = "Live · Synced (+18ms)";
+        lotTitle.textContent = "Chrono-Core Relic · Mint Condition (Sample Lot)";
+        sellerText.textContent = "Masked until close";
+        loreParagraphs.innerHTML = defaultLore.map((p) => `<p>${p}</p>`).join("");
+        lotStatusBadge.className = "badge badge--live";
+        lotStatusBadge.textContent = "LIVE LOT";
+        countdownText.className = "countdown-value is-sniping";
+        countdownText.textContent = "00:01:42";
+        endsAtText.textContent = "Ends at 20:47:00 UTC";
+        antiSnipeBadge.className = "badge badge--warning";
+        antiSnipeBadge.textContent = "Extended ×1 (+2m)";
+        priceLabel.textContent = "Current Winning Bid";
+        currentPriceText.textContent = "245 Tokens";
+        leaderLabelText.textContent = "Leader: Bidder 3 (You)";
+        nextMinText.textContent = "250 Tokens";
+        document.getElementById("tierHintText").textContent = "Current tier: 100–499 (+5)";
+        document.getElementById("incrementRuleText").textContent = "Tiered (+5 at 100–499)";
+        bidAmountInput.value = "300";
+        updateQuickSteps(245, 250);
+        setBidMode("proxy");
+
+        if (state === "loading") {
+          loadingView.classList.remove("is-hidden");
+          loadedView.classList.add("is-hidden");
+          topBanner.className = "banner";
+          bannerTitle.textContent = "Syncing Lot State:";
+          bannerBody.textContent = "Connecting to Room WebSocket and synchronizing server clock offset…";
+          return;
+        }
+
+        if (state === "leading") {
+          topBanner.className = "banner banner--warning";
+          bannerTitle.textContent = "Anti-Sniping Extended (+2 min):";
+          bannerBody.textContent = "A Bid arrived in the final 2 minutes. Lot closing time moved to 20:47:00 UTC.";
+          bidderStatusBar.className = "status-pill-bar is-leading";
+          bidderStatusText.textContent = "You hold the lead via Proxy Bid (Max ceiling: 300 Tokens)";
+          proxyStatusBadge.className = "badge badge--proxy";
+          proxyStatusBadge.textContent = "Proxy Active · 300";
+          renderHistory(defaultHistory);
+          return;
+        }
+
+        if (state === "outbid") {
+          topBanner.className = "banner banner--error";
+          bannerTitle.textContent = "Outbid Alert:";
+          bannerBody.textContent = "Bidder 4 surpassed your 300 Tokens Proxy Bid ceiling. Current price is 305 Tokens.";
+          bidderStatusBar.className = "status-pill-bar is-outbid";
+          bidderStatusText.textContent = "Outbid — Bidder 4 now leads at 305 Tokens";
+          proxyStatusBadge.className = "badge badge--error";
+          proxyStatusBadge.textContent = "Outbid";
+          currentPriceText.textContent = "305 Tokens";
+          leaderLabelText.textContent = "Leader: Bidder 4";
+          nextMinText.textContent = "310 Tokens";
+          bidAmountInput.value = "310";
+          updateQuickSteps(305, 310);
+          setBidMode("manual");
+          renderHistory([
+            { seq: "#06", bidder: "Bidder 4", isYou: false, auto: true, amount: "305 Tokens", time: "20:45:44" },
+            ...defaultHistory
+          ]);
+          return;
+        }
+
+        if (state === "empty") {
+          topBanner.className = "banner";
+          bannerTitle.textContent = "Lot Live · Opening Bids Open:";
+          bannerBody.textContent = "No Bids have been placed yet. Opening Bid starts at 100 Tokens.";
+          countdownText.className = "countdown-value";
+          countdownText.textContent = "18:24:10";
+          endsAtText.textContent = "Ends Nov 26 · 20:45 UTC";
+          antiSnipeBadge.className = "badge";
+          antiSnipeBadge.textContent = "Anti-Sniping Armed (2m)";
+          priceLabel.textContent = "Starting Price";
+          currentPriceText.textContent = "100 Tokens";
+          leaderLabelText.textContent = "No Bids placed yet";
+          nextMinText.textContent = "100 Tokens";
+          bidAmountInput.value = "100";
+          updateQuickSteps(100, 100);
+          setBidMode("manual");
+          bidderStatusBar.className = "status-pill-bar is-neutral";
+          bidderStatusText.textContent = "No active Bids — you can place the opening Bid";
+          proxyStatusBadge.className = "badge";
+          proxyStatusBadge.textContent = "No Proxy Set";
+          renderHistory([]);
+          return;
+        }
+
+        if (state === "error") {
+          connBadge.classList.add("is-disconnected");
+          connText.textContent = "Disconnected · Reconnecting";
+          topBanner.className = "banner banner--error";
+          bannerTitle.textContent = "Connection Lost:";
+          bannerBody.textContent = "WebSocket disconnected. Live updates paused until resync completes.";
+          bannerAction.classList.remove("is-hidden");
+          bidInputWrap.classList.add("has-error");
+          bidErrorText.classList.remove("is-hidden");
+          document.getElementById("bidErrorMsg").textContent =
+            "Bid rejected: 248 Tokens is below the required 250 Tokens minimum (current 245 + 5 tier increment), and live connection is offline.";
+          bidAmountInput.value = "248";
+          updateQuickSteps(245, 250);
+          submitBtn.disabled = true;
+          setBidMode("manual");
+          bidderStatusBar.className = "status-pill-bar is-outbid";
+          bidderStatusText.textContent = "Live connection interrupted — Bid placement paused";
+          proxyStatusBadge.className = "badge badge--error";
+          proxyStatusBadge.textContent = "Offline";
+          renderHistory(defaultHistory);
+          return;
+        }
+
+        if (state === "won") {
+          lotStatusBadge.className = "badge badge--success";
+          lotStatusBadge.textContent = "CLOSED · WON";
+          sellerText.textContent = "@valen_rp (Discord)";
+          topBanner.className = "banner banner--success";
+          bannerTitle.textContent = "Auction Won:";
+          bannerBody.textContent = "You won this Lot for 310 Tokens. Follow the Discord DM Settlement instructions below within 24 hours.";
+          countdownText.className = "countdown-value";
+          countdownText.textContent = "00:00:00";
+          endsAtText.textContent = "Closed at 20:47:00 UTC";
+          antiSnipeBadge.className = "badge badge--success";
+          antiSnipeBadge.textContent = "Closed by Job";
+          biddingCard.classList.add("is-hidden");
+          settlementCard.classList.remove("is-hidden");
+          renderHistory([
+            { seq: "#07", bidder: "Bidder 3", isYou: true, auto: true, amount: "310 Tokens", time: "20:46:19" },
+            { seq: "#06", bidder: "Bidder 4", isYou: false, auto: false, amount: "305 Tokens", time: "20:45:44" },
+            ...defaultHistory
+          ]);
+          return;
+        }
+
+        if (state === "long") {
+          lotTitle.textContent =
+            "Aether-Forged Chronometric Astral Resonator Mk. IV — Special Guild Expedition Commemorative Artifact with Full Provenance Ledger & Attunement Certificate";
+          loreParagraphs.innerHTML = longLore.map((p) => `<p>${p}</p>`).join("");
+          topBanner.className = "banner banner--warning";
+          bannerTitle.textContent = "Anti-Sniping Extended (+2 min):";
+          bannerBody.textContent = "Extended once per submitted Bid event in the final 2-minute window.";
+          bidderStatusBar.className = "status-pill-bar is-leading";
+          bidderStatusText.textContent = "You hold the lead via Proxy Bid (Max ceiling: 650 Tokens)";
+          proxyStatusBadge.className = "badge badge--proxy";
+          proxyStatusBadge.textContent = "Proxy Active · 650";
+          currentPriceText.textContent = "520 Tokens";
+          nextMinText.textContent = "530 Tokens";
+          document.getElementById("tierHintText").textContent = "Current tier: 500+ (+10)";
+          document.getElementById("incrementRuleText").textContent = "Tiered (+10 at 500+)";
+          bidAmountInput.value = "650";
+          updateQuickSteps(520, 530);
+          renderHistory([
+            { seq: "#09", bidder: "Bidder 7 (ExtremelyLongDiscordRoleplayHandle_2026)", isYou: false, auto: false, amount: "510 Tokens", time: "20:46:01" },
+            { seq: "#08", bidder: "Bidder 3", isYou: true, auto: true, amount: "520 Tokens", time: "20:46:01" },
+            ...defaultHistory
+          ]);
+        }
+      }
+
+      document.querySelectorAll("[data-state-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const state = btn.getAttribute("data-state-btn");
+          document.querySelectorAll("[data-state-btn]").forEach((b) => {
+            b.setAttribute("aria-pressed", String(b === btn));
+          });
+          applyState(state);
+        });
+      });
+
+      applyState("leading");
+    })();
+  </script>
+</body>
+</html>

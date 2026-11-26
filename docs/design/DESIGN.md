@@ -98,29 +98,37 @@ them; a ticket with UI has a design subtask instead (team addon).
 ## Source
 - Design board: none yet (published from `mocks/`, never pulled)
 - Figma: none (regenerated on request)
-- Token source in code: to be determined (see Q-002)
+- Token source in code: CSS custom properties wired to Tailwind CSS (see `D-001`, `Q-002` answered)
+- Default theme: `dark` (user-toggleable to `light`)
 
 ## Tokens
 
 ### Color
-| Token | Light | Dark | Use |
+| Token | Light | Dark (Primary) | Use |
 |---|---|---|---|
-| `--color-bg` | `#ffffff` | `#0f172a` | page background |
-| `--color-surface` | `#f8fafc` | `#1e293b` | card and panel background |
-| `--color-primary` | `#2563eb` | `#3b82f6` | brand actions and active links |
-| `--color-text` | `#0f172a` | `#f8fafc` | primary text |
-| `--color-text-muted` | `#64748b` | `#94a3b8` | secondary / helper text |
-| `--color-border` | `#e2e8f0` | `#334155` | borders and dividers |
-| `--color-error` | `#ef4444` | `#f87171` | error notices and destructive buttons |
-| `--color-success` | `#22c55e` | `#4ade80` | success feedback |
+| `--color-bg` | `#f8fafc` | `#090b0f` | page background |
+| `--color-surface` | `#ffffff` | `#11151c` | card and panel background |
+| `--color-surface-elevated` | `#f1f5f9` | `#181e28` | hover rows, bid-bar wells, popovers |
+| `--color-primary` | `#15803d` | `#22c55e` | primary CTAs, active/leading bids, live indicator |
+| `--color-on-primary` | `#ffffff` | `#051b0e` | text and icons on `--color-primary` |
+| `--color-secondary` | `#6d28d9` | `#b377ff` | proxy-bid badges, secondary highlights, focus ring |
+| `--color-on-secondary` | `#ffffff` | `#130724` | text and icons on `--color-secondary` |
+| `--color-text` | `#0f172a` | `#f1f5f9` | primary text |
+| `--color-text-muted` | `#475569` | `#94a3b8` | secondary / helper text, timestamps |
+| `--color-border` | `#7c889b` | `#626f86` | input borders and active card borders (≥ 3:1) |
+| `--color-divider` | `#e2e8f0` | `#1f2633` | subtle hairline dividers and bid-log row separators |
+| `--color-error` | `#b91c1c` | `#f87171` | outbid flashes, error notices, destructive buttons |
+| `--color-success` | `#15803d` | `#4ade80` | winning, Paid, and Handed Over confirmations |
+| `--color-warning` | `#b45309` | `#fbbf24` | anti-sniping extensions and 10-min ending-soon alerts |
 
 ### Typography
 | Token | Family | Size / line height | Weight | Use |
 |---|---|---|---|---|
-| `--font-heading` | Inter, sans-serif | 24px / 32px | 600 | Page headings |
-| `--font-subheading` | Inter, sans-serif | 18px / 24px | 600 | Section titles |
-| `--font-body` | Inter, sans-serif | 14px / 20px | 400 | Body text, labels |
-| `--font-small` | Inter, sans-serif | 12px / 16px | 400 | Metadata, captions |
+| `--font-heading` | `'Bricolage Grotesque', sans-serif` | 24px / 32px | 600 | Page headings |
+| `--font-subheading` | `'Bricolage Grotesque', sans-serif` | 18px / 24px | 600 | Section titles, lot titles |
+| `--font-body` | `'DM Sans', sans-serif` | 14px / 20px | 400 | Body text, labels, bid logs |
+| `--font-small` | `'DM Sans', sans-serif` | 12px / 16px | 400 | Metadata, captions, badges |
+| `--font-mono` | `'Fira Code', monospace` | 14px / 20px | 500 | `tabular-nums` Token amounts, timers, Room/Recovery codes |
 
 ### Spacing
 | Token | Value |
@@ -134,10 +142,12 @@ them; a ticket with UI has a design subtask instead (team addon).
 ### Radius, shadow, motion
 | Token | Value | Use |
 |---|---|---|
-| `--radius-sm` | 4px | inputs, small badges |
-| `--radius-md` | 8px | buttons, cards |
-| `--shadow-card` | 0 1px 3px rgba(0,0,0,0.1) | raised cards |
-| `--duration-fast` | 150ms | button hover, focus |
+| `--radius-sm` | 4px | inputs, badges, chips |
+| `--radius-md` | 6px | buttons, compact control bars |
+| `--radius-lg` | 8px | lot cards, panels |
+| `--shadow-card` | `0 1px 2px rgba(0,0,0,0.28)` (dark) / `0 1px 3px rgba(15,23,42,0.08)` (light) | raised cards paired with 1px border |
+| `--duration-fast` | 120ms | button hover, focus, live price pulse, outbid/anti-sniping flash |
+| `--duration-normal` | 150ms | toasts, panel transitions |
 
 ### Breakpoints / window sizes
 | Name | Min | Max |
