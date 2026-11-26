@@ -64,3 +64,23 @@ See [docs/brief.md](docs/brief.md) for the original P17 project sheet, [CONTEXT.
 - In-app DMs or public comment threads on Lots (winner and seller coordinate on Discord DMs).
 - Email, SMS, or external push notifications.
 - Physical shipping / address tracking, multi-currency / fractional Tokens, and automated escrow or refunds.
+
+
+---
+
+## Environment Variables & Commands
+
+### Environment Variables
+| Variable | Required | Description |
+|---|---|---|
+| `DATABASE_URL` | Production | PostgreSQL connection string (`D-002`). If unset, `createDb()` falls back to in-memory PGlite for local tests. |
+| `ROOM_CREATION_KEY` | Yes (to create rooms) | Passcode gating `POST /api/rooms` (`D-007`). |
+| `ADMIN_PIN` | Per-Room (at creation) | Set when creating a Room (`adminPin` field in `POST /api/rooms` / `DS-001`) and entered on `POST /api/rooms/:code/join` to authenticate as Room Admin. |
+| `PORT` | No (default `3000`) | Port for the unified Fastify REST, WebSocket (`/ws`), and static SPA server. |
+
+### Commands
+- `npm run build` — Builds the React + Vite frontend into `dist/client/`.
+- `npm start` — Starts the unified Node.js + Fastify backend (serving REST, WebSocket, background scheduler, and `dist/client/` when built).
+- `npm run dev` / `npm run dev:client` — Runs the backend server (`tsx`) and Vite dev server (`:5173`, proxying `/api` and `/ws` to `:3000`).
+- `npm run typecheck` — Runs `tsc --noEmit` across `shared/`, `server/`, and `client/`.
+- `npm test` — Runs the Vitest unit & integration test suite.

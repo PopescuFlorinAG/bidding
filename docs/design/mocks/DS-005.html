@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS-005 · Profile &amp; Notifications — Mock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=DM+Sans:wght@400;500;600&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="dark"] {
+      --color-bg: #090b0f; --color-surface: #11151c; --color-surface-elevated: #181e28;
+      --color-primary: #22c55e; --color-on-primary: #051b0e; --color-secondary: #b377ff;
+      --color-text: #f1f5f9; --color-text-muted: #94a3b8; --color-border: #626f86; --color-divider: #1f2633;
+      --color-success: #4ade80; --color-warning: #fbbf24; color-scheme: dark;
+    }
+    [data-theme="light"] {
+      --color-bg: #f8fafc; --color-surface: #ffffff; --color-surface-elevated: #f1f5f9;
+      --color-primary: #15803d; --color-on-primary: #ffffff; --color-secondary: #6d28d9;
+      --color-text: #0f172a; --color-text-muted: #475569; --color-border: #7c889b; --color-divider: #e2e8f0;
+      --color-success: #15803d; --color-warning: #b45309; color-scheme: light;
+    }
+    :root { --font-heading: 'Bricolage Grotesque', sans-serif; --font-body: 'DM Sans', sans-serif; --font-mono: 'Fira Code', monospace; --space-md: 16px; --space-lg: 24px; --radius-md: 6px; --radius-lg: 8px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-size: 14px; }
+    .container { max-width: 1000px; margin: 0 auto; padding: var(--space-lg); display: grid; gap: var(--space-lg); }
+    .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-lg); }
+    .mono { font-family: var(--font-mono); letter-spacing: 0.08em; font-size: 18px; color: var(--color-secondary); }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--color-divider); }
+    .btn { min-height: 36px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-elevated); color: var(--color-text); cursor: pointer; }
+    .btn-primary { background: var(--color-primary); color: var(--color-on-primary); border: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h1 style="font-family:var(--font-heading);font-size:24px;margin:0;">My Activity &amp; Recovery</h1>
+      <button class="btn" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Theme</button>
+    </div>
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="color:var(--color-text-muted);font-size:12px;">Session Recovery Code (keep private)</div><div class="mono">A7K9M2PQ</div></div>
+        <button class="btn">Copy Code</button>
+      </div>
+    </section>
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="font-family:var(--font-heading);font-size:18px;margin:0;">Notifications</h2>
+        <button class="btn">Mark all read</button>
+      </div>
+      <div class="row"><span>You were outbid on "Obsidian Greatsword +2" (420 Tokens)</span><span style="color:var(--color-warning);font-size:12px;">Unread</span></div>
+      <div class="row"><span>"Astral Compass Replica" is ending in under 10 minutes!</span><span style="color:var(--color-text-muted);font-size:12px;">Read</span></div>
+    </section>
+    <section class="card">
+      <h2 style="font-family:var(--font-heading);font-size:18px;margin:0 0 12px;">Sold Lots (Seller Settlement)</h2>
+      <div class="row">
+        <div><strong>Dragon Scale Cape</strong> · Winner: <span class="mono" style="font-size:13px;">Kaelen#4012</span> · 310 Tokens</div>
+        <div style="display:flex;gap:8px;"><button class="btn btn-primary">Mark Paid</button><button class="btn">Mark Handed Over</button></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

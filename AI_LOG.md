@@ -65,3 +65,13 @@ Built and verified Piece 2 on top of Piece 1's database schema and core bidding 
 - **Admin Ban Bid-Replay Engine (`D-009`):** Implemented `banParticipantAndReplay` and `unbanParticipant` in `server/services/moderation.ts`, voiding banned participants' bids/proxies on live lots and deterministically replaying surviving bids in `sequence_no` order.
 - **WebSocket Hub & Background Scheduler (`C-002`, `D-003`, `D-005`):** Implemented `RealtimeHub` (`server/ws/hub.ts`) with 25s heartbeat, `clock_ping`/`clock_pong`, `lot_snapshot`, `bid_accepted`, `lot_closed`, and `notification_created`, plus `AuctionScheduler` (`server/jobs/scheduler.ts`) with startup catch-up, lock-aware 1s opening/closing sweep, and 10s `ending_soon_10m` sweep.
 - **Verification:** `npm run typecheck` (`tsc --noEmit`) and `npm test` (`vitest run`) passed 100% across all 8 suites / 60 tests (`increment.test.ts`, `lock.test.ts`, `bidding.test.ts`, `concurrency.test.ts`, `api.test.ts`, `moderation.test.ts`, `ws.test.ts`, `scheduler.test.ts`).
+
+
+## 2026-11-26 — Piece 3 Build: Frontend UI Mocks & React Client
+
+### Summary
+Built and verified Piece 3 (Frontend UI Mocks, Vite + React + TypeScript SPA, and production Fastify static serving):
+- **Design Mocks & Registry (`DS-001`–`DS-006`):** Created interactive HTML mocks for `DS-001`, `DS-002`, `DS-004`, `DS-005`, and `DS-006` in `docs/design/mocks/` using `docs/design/DESIGN.md` tokens, and updated `docs/design/registry.yaml` statuses to `approved`.
+- **Vite + React + TypeScript Client (`client/`):** Configured `vite.config.ts`, `tsconfig.json`, `client/src/styles/tokens.css`, typed `C-001` REST client (`client/src/lib/api.ts`), `C-002` WebSocket client (`useAuctionSocket.ts`) with `clock_ping`/`clock_pong` server-clock sync (`useServerClock.ts`), shared components (`TopBar`, `CountdownTimer`, `LotCard`, `BidPanel`, `SettlementCard`), and all 6 screens (`RoomEntryPage`, `CatalogPage`, `LotDetailPage`, `LotFormPage`, `ProfilePage`, `AdminPage`).
+- **Production SPA Serving:** Added `@fastify/static` serving of `dist/client/` with SPA `index.html` fallback in `server/app.ts`.
+- **Verification:** `npm run typecheck` (`tsc --noEmit`), `npm run build` (`vite build` → `dist/client/`), and `npm test` (`vitest run`: 8 test files, 60 tests) all passed.

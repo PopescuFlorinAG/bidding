@@ -1,7 +1,11 @@
 // server/app.ts
 // Fastify application factory (REST API C-001 + multipart photo upload D-006).
 
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import multipart from '@fastify/multipart';
+import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance, type FastifyRequest } from 'fastify';
 import type { DrizzleDb } from './db/types.ts';
 import { HttpError } from './lib/auth.ts';
@@ -85,6 +89,30 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   registerNotificationRoutes(app, deps.db);
   registerSettlementRoutes(app, deps.db);
   registerAdminRoutes(app, deps.db, deps.lockManager, broadcaster);
+
+  const clientDistDir = join(
+    fileURLToPath(import.meta.url),
+    '..',
+    '..',
+    'dist',
+    'client',
+  );
+  if (existsSync(join(clientDistDir, 'index.html'))) {
+    void app.register(fastifyStatic, {
+      root: clientDistDir,
+      wildcard: false,
+    });
+
+    app.setNotFoundHandler((req, reply) => {
+      if (req.url.startsWith('/api') || req.url.startsWith('/ws')) {
+        return reply.status(404).send({
+          error: 'NOT_FOUND',
+          message: 'Endpoint not found.',
+        });
+      }
+      return reply.sendFile('index.html');
+    });
+  }
 
   return app;
 }

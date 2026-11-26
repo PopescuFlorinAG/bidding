@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS-006 · Admin Dashboard &amp; Settlement Report — Mock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=DM+Sans:wght@400;500;600&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="dark"] {
+      --color-bg: #090b0f; --color-surface: #11151c; --color-surface-elevated: #181e28;
+      --color-primary: #22c55e; --color-on-primary: #051b0e; --color-secondary: #b377ff;
+      --color-text: #f1f5f9; --color-text-muted: #94a3b8; --color-border: #626f86; --color-divider: #1f2633;
+      --color-error: #f87171; color-scheme: dark;
+    }
+    [data-theme="light"] {
+      --color-bg: #f8fafc; --color-surface: #ffffff; --color-surface-elevated: #f1f5f9;
+      --color-primary: #15803d; --color-on-primary: #ffffff; --color-secondary: #6d28d9;
+      --color-text: #0f172a; --color-text-muted: #475569; --color-border: #7c889b; --color-divider: #e2e8f0;
+      --color-error: #b91c1c; color-scheme: light;
+    }
+    :root { --font-heading: 'Bricolage Grotesque', sans-serif; --font-body: 'DM Sans', sans-serif; --font-mono: 'Fira Code', monospace; --space-md: 16px; --space-lg: 24px; --radius-md: 6px; --radius-lg: 8px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-size: 14px; }
+    .container { max-width: 1100px; margin: 0 auto; padding: var(--space-lg); display: grid; gap: var(--space-lg); }
+    .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-lg); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--color-divider); }
+    th { color: var(--color-text-muted); font-size: 12px; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .btn { min-height: 34px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-elevated); color: var(--color-text); cursor: pointer; }
+    .btn-danger { border-color: var(--color-error); color: var(--color-error); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h1 style="font-family:var(--font-heading);font-size:24px;margin:0;">Admin Moderation &amp; Settlement</h1>
+      <div style="display:flex;gap:8px;">
+        <button class="btn">Export CSV</button>
+        <button class="btn">Export JSON</button>
+        <button class="btn" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Theme</button>
+      </div>
+    </div>
+    <section class="card">
+      <h2 style="font-family:var(--font-heading);font-size:18px;margin:0 0 12px;">Participants (Ban &amp; Replay Engine D-009)</h2>
+      <table>
+        <thead><tr><th>Discord Nickname</th><th>Anon Label</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>Kaelen#4012</td><td class="mono">Bidder 2</td><td>Bidder</td><td>Active</td><td><button class="btn btn-danger">Ban &amp; Replay</button></td></tr>
+          <tr><td>Troll#9999</td><td class="mono">Bidder 5</td><td>Bidder</td><td style="color:var(--color-error);">Banned</td><td><button class="btn">Unban</button></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="card">
+      <h2 style="font-family:var(--font-heading);font-size:18px;margin:0 0 12px;">Settlement Report (0% Org Fee)</h2>
+      <table>
+        <thead><tr><th>Lot</th><th>Seller</th><th>Winner</th><th>Winning Bid</th><th>Org Fee</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Dragon Scale Cape</td><td>GuildMaster</td><td>Kaelen#4012</td><td class="mono">310</td><td class="mono">0 Tokens</td><td>Paid</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

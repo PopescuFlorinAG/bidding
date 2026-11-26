@@ -5,14 +5,14 @@ designs:
   - id: DS-001
     name: Room Entry / Recovery
     kind: screen
-    status: planned
+    status: approved
     mock: docs/design/mocks/DS-001.html
     description: Join via Room Code + Discord Nickname, recover session via recovery code, create Room, or enter Admin PIN.
 
   - id: DS-002
     name: Auction Catalog (Room)
     kind: screen
-    status: planned
+    status: approved
     mock: docs/design/mocks/DS-002.html
     description: Upcoming, live, and closed Lots with live Token prices, server-synced countdowns, watchlist toggle, unread notification badge, and theme toggle.
 
@@ -26,20 +26,20 @@ designs:
   - id: DS-004
     name: Create / Edit Lot
     kind: screen
-    status: planned
+    status: approved
     mock: docs/design/mocks/DS-004.html
     description: Multi-photo upload/URL, description, starting price, fixed/tiered increment, start/end times, and anti-sniping N (with post-start lock on price, increment, and end time).
 
   - id: DS-005
     name: Profile & Notifications
     kind: screen
-    status: planned
+    status: approved
     mock: docs/design/mocks/DS-005.html
     description: Recovery code display, watched Lots, won Lots, sold Lots with Paid / Handed Over controls, and persisted notification feed (outbid, ending in 10m, won).
 
   - id: DS-006
     name: Admin Dashboard & Settlement Report
     kind: screen
-    status: planned
+    status: approved
     mock: docs/design/mocks/DS-006.html
     description: Participant and Lot moderation, Paid / Handed Over tracking, and final Settlement report (winning bid, 0 Tokens fee column, seller payout, status) with export.

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS-002 · Auction Catalog (Room) — Mock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=DM+Sans:wght@400;500;600&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="dark"] {
+      --color-bg: #090b0f; --color-surface: #11151c; --color-surface-elevated: #181e28;
+      --color-primary: #22c55e; --color-on-primary: #051b0e;
+      --color-secondary: #b377ff; --color-on-secondary: #130724;
+      --color-text: #f1f5f9; --color-text-muted: #94a3b8;
+      --color-border: #626f86; --color-divider: #1f2633;
+      --color-error: #f87171; --color-success: #4ade80; --color-warning: #fbbf24;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28); color-scheme: dark;
+    }
+    [data-theme="light"] {
+      --color-bg: #f8fafc; --color-surface: #ffffff; --color-surface-elevated: #f1f5f9;
+      --color-primary: #15803d; --color-on-primary: #ffffff;
+      --color-secondary: #6d28d9; --color-on-secondary: #ffffff;
+      --color-text: #0f172a; --color-text-muted: #475569;
+      --color-border: #7c889b; --color-divider: #e2e8f0;
+      --color-error: #b91c1c; --color-success: #15803d; --color-warning: #b45309;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08); color-scheme: light;
+    }
+    :root { --font-heading: 'Bricolage Grotesque', sans-serif; --font-body: 'DM Sans', sans-serif; --font-mono: 'Fira Code', monospace; --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-size: 14px; }
+    .topbar { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; justify-content: space-between; padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-divider); background: var(--color-surface); }
+    .container { max-width: 1200px; margin: 0 auto; padding: var(--space-lg); }
+    .controls { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; justify-content: space-between; margin-bottom: var(--space-lg); }
+    .pills { display: flex; gap: var(--space-xs); }
+    .pill { min-height: 36px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-muted); cursor: pointer; }
+    .pill.active { background: var(--color-primary); color: var(--color-on-primary); border-color: var(--color-primary); font-weight: 600; }
+    .search { min-height: 38px; min-width: 240px; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-md); }
+    .card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-card); display: flex; flex-direction: column; }
+    .thumb { height: 150px; background: var(--color-surface-elevated); display: grid; place-items: center; color: var(--color-text-muted); font-family: var(--font-mono); font-size: 12px; border-bottom: 1px solid var(--color-divider); }
+    .card-body { padding: var(--space-md); display: flex; flex-direction: column; gap: var(--space-sm); flex: 1; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tag { font-size: 12px; padding: 2px 8px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); }
+    .tag-live { color: var(--color-primary); border-color: var(--color-primary); }
+    .tag-lead { color: var(--color-secondary); border-color: var(--color-secondary); }
+    .price { font-family: var(--font-mono); font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .btn { min-height: 36px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--color-border); background: var(--color-surface-elevated); color: var(--color-text); cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <strong>DRG-2026 · Dragon Market</strong>
+    <div class="pills">
+      <button class="btn">Sell Lot</button>
+      <button class="btn">Notifications (2)</button>
+      <button class="btn" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Theme</button>
+    </div>
+  </header>
+  <main class="container">
+    <h1 style="font-family: var(--font-heading); font-size: 24px; margin: 0 0 16px;">Auction Catalog</h1>
+    <div class="controls">
+      <div class="pills">
+        <button class="pill active">All</button>
+        <button class="pill">Live (4)</button>
+        <button class="pill">Upcoming (2)</button>
+        <button class="pill">Closed (3)</button>
+      </div>
+      <input class="search" placeholder="Search lots by title or lore..." />
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="thumb">Lot Photo (bytea)</div>
+        <div class="card-body">
+          <div class="row"><span class="tag tag-live">LIVE</span><span class="tag tag-lead">You Lead</span></div>
+          <strong>Obsidian Greatsword +2</strong>
+          <div class="row"><span class="price">420 Tokens</span><span class="mono" style="color: var(--color-warning);">04:18</span></div>
+          <div class="row" style="color: var(--color-text-muted); font-size: 12px;"><span>Next min: 425</span><span>9 bids</span></div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="thumb">Lot Photo (URL)</div>
+        <div class="card-body">
+          <div class="row"><span class="tag tag-live">LIVE</span><span class="tag">Bidder 3</span></div>
+          <strong>Astral Compass Replica</strong>
+          <div class="row"><span class="price">185 Tokens</span><span class="mono">01:22:10</span></div>
+          <div class="row" style="color: var(--color-text-muted); font-size: 12px;"><span>Next min: 190</span><span>4 bids</span></div>
+        </div>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

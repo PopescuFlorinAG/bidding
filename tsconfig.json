@@ -3,7 +3,8 @@
     "target": "ES2023",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": ["ES2023"],
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -21,6 +22,6 @@
       "server/*": ["./server/*"]
     }
   },
-  "include": ["shared/**/*.ts", "server/**/*.ts"],
+  "include": ["shared/**/*.ts", "server/**/*.ts", "client/src/**/*.ts", "client/src/**/*.tsx"],
   "exclude": ["node_modules", "dist"]
 }

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS-001 · Room Entry &amp; Recovery — Mock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=DM+Sans:wght@400;500;600&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="dark"] {
+      --color-bg: #090b0f; --color-surface: #11151c; --color-surface-elevated: #181e28;
+      --color-primary: #22c55e; --color-on-primary: #051b0e;
+      --color-secondary: #b377ff; --color-on-secondary: #130724;
+      --color-text: #f1f5f9; --color-text-muted: #94a3b8;
+      --color-border: #626f86; --color-divider: #1f2633;
+      --color-error: #f87171; --color-success: #4ade80; --color-warning: #fbbf24;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+    [data-theme="light"] {
+      --color-bg: #f8fafc; --color-surface: #ffffff; --color-surface-elevated: #f1f5f9;
+      --color-primary: #15803d; --color-on-primary: #ffffff;
+      --color-secondary: #6d28d9; --color-on-secondary: #ffffff;
+      --color-text: #0f172a; --color-text-muted: #475569;
+      --color-border: #7c889b; --color-divider: #e2e8f0;
+      --color-error: #b91c1c; --color-success: #15803d; --color-warning: #b45309;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08);
+      color-scheme: light;
+    }
+    :root {
+      --font-heading: 'Bricolage Grotesque', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'Fira Code', monospace;
+      --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px;
+      --radius-sm: 4px; --radius-md: 6px; --radius-lg: 8px;
+      --duration-fast: 120ms;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-body); font-size: 14px; line-height: 20px; min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--color-divider); background: var(--color-surface); }
+    .brand { font-family: var(--font-heading); font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: var(--space-sm); }
+    .badge { font-family: var(--font-mono); font-size: 12px; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--color-surface-elevated); border: 1px solid var(--color-border); color: var(--color-secondary); }
+    .main { flex: 1; display: grid; place-items: center; padding: var(--space-lg); }
+    .card { width: 100%; max-width: 460px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-lg); box-shadow: var(--shadow-card); }
+    h1 { font-family: var(--font-heading); font-size: 24px; line-height: 32px; margin: 0 0 var(--space-xs); }
+    .muted { color: var(--color-text-muted); margin: 0 0 var(--space-md); }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-xs); background: var(--color-surface-elevated); padding: var(--space-xs); border-radius: var(--radius-md); margin-bottom: var(--space-lg); }
+    .tab { border: none; background: transparent; color: var(--color-text-muted); padding: var(--space-sm); border-radius: var(--radius-sm); cursor: pointer; font-weight: 500; transition: background var(--duration-fast); }
+    .tab[aria-selected="true"] { background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); }
+    .field { margin-bottom: var(--space-md); }
+    label { display: block; font-size: 12px; font-weight: 500; color: var(--color-text-muted); margin-bottom: var(--space-xs); }
+    input { width: 100%; min-height: 40px; padding: 8px 12px; background: var(--color-bg); border: 1px solid var(--color-border); border-radius: var(--radius-sm); color: var(--color-text); font: inherit; }
+    input.mono { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+    input:focus-visible, button:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 2px; }
+    .btn { width: 100%; min-height: 44px; border: none; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; cursor: pointer; transition: opacity var(--duration-fast); }
+    .btn-ghost { width: auto; min-height: 36px; padding: 0 12px; background: var(--color-surface-elevated); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: pointer; }
+    .alert { padding: var(--space-sm) var(--space-md); border-radius: var(--radius-sm); margin-bottom: var(--space-md); font-size: 13px; border: 1px solid var(--color-error); color: var(--color-error); background: var(--color-surface-elevated); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Live Auctions <span class="badge">DS-001</span></div>
+    <button class="btn-ghost" onclick="document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'">Toggle Theme</button>
+  </header>
+  <main class="main">
+    <section class="card" aria-labelledby="title">
+      <h1 id="title">Enter an auction room</h1>
+      <p class="muted">Join with your Discord nickname, recover an active session, or host a new room.</p>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="true" onclick="showTab('join', this)">Join Room</button>
+        <button class="tab" role="tab" aria-selected="false" onclick="showTab('recover', this)">Recover</button>
+        <button class="tab" role="tab" aria-selected="false" onclick="showTab('create', this)">Create Room</button>
+      </div>
+      <div id="panel-join">
+        <div class="field"><label>Room Code</label><input class="mono" value="DRG-2026" /></div>
+        <div class="field"><label>Discord Nickname</label><input placeholder="e.g. Kaelen#4012" /></div>
+        <div class="field"><label>Admin PIN (optional)</label><input type="password" placeholder="Leave blank for bidder/seller" /></div>
+        <button class="btn">Join Room</button>
+      </div>
+      <div id="panel-recover" class="hidden">
+        <div class="alert">Sample error: Invalid recovery code for this room. Check your 8-character code and try again.</div>
+        <div class="field"><label>Room Code</label><input class="mono" value="DRG-2026" /></div>
+        <div class="field"><label>8-Character Recovery Code</label><input class="mono" placeholder="A7K9M2PQ" maxlength="8" /></div>
+        <button class="btn">Recover Session</button>
+      </div>
+      <div id="panel-create" class="hidden">
+        <div class="field"><label>Room Title</label><input placeholder="Spring Guild Charity Auction" /></div>
+        <div class="field"><label>Room Code</label><input class="mono" placeholder="GUILD26" /></div>
+        <div class="field"><label>Admin PIN</label><input type="password" placeholder="Set moderator PIN" /></div>
+        <div class="field"><label>Room Creation Key</label><input type="password" placeholder="Server ROOM_CREATION_KEY" /></div>
+        <button class="btn">Create &amp; Enter Room</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    function showTab(name, btn) {
+      ['join', 'recover', 'create'].forEach(p => document.getElementById('panel-' + p).classList.toggle('hidden', p !== name));
+      document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t === btn ? 'true' : 'false'));
+    }
+  </script>
+</body>
+</html>
