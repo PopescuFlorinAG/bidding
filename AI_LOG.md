@@ -75,3 +75,11 @@ Built and verified Piece 3 (Frontend UI Mocks, Vite + React + TypeScript SPA, an
 - **Vite + React + TypeScript Client (`client/`):** Configured `vite.config.ts`, `tsconfig.json`, `client/src/styles/tokens.css`, typed `C-001` REST client (`client/src/lib/api.ts`), `C-002` WebSocket client (`useAuctionSocket.ts`) with `clock_ping`/`clock_pong` server-clock sync (`useServerClock.ts`), shared components (`TopBar`, `CountdownTimer`, `LotCard`, `BidPanel`, `SettlementCard`), and all 6 screens (`RoomEntryPage`, `CatalogPage`, `LotDetailPage`, `LotFormPage`, `ProfilePage`, `AdminPage`).
 - **Production SPA Serving:** Added `@fastify/static` serving of `dist/client/` with SPA `index.html` fallback in `server/app.ts`.
 - **Verification:** `npm run typecheck` (`tsc --noEmit`), `npm run build` (`vite build` → `dist/client/`), and `npm test` (`vitest run`: 8 test files, 60 tests) all passed.
+
+## 2026-12-02 — Cyber-Emerald / Geometric Core UI Touchup (`feat/ui-cyber-emerald-touchup`)
+
+### Summary
+Refined the frontend UI on branch `feat/ui-cyber-emerald-touchup` with a Cyber-Emerald / Geometric Core aesthetic:
+- **Design Tokens (`docs/design/DESIGN.md`, `client/src/styles/tokens.css`):** Shifted the dark palette to deep matte obsidian (`#080B0A` canvas, `#0E1412` surfaces, `#050706` heavy frames) with phosphor emerald (`#10E868` primary, `#00B84D` secondary, `#E4FFF0` text, `#7FA893` muted text, `#4E7562` WCAG-verified borders) and added `.chamfer-shell`, `.chamfer-core`, `.chamfer-panel`, `.emerald-hairline`, `.emerald-tint-row`, `.emerald-leader-badge`, `.tabular-readout`, and `.bid-stage-rays` (`@keyframes cyberPulse`).
+- **Centered Bid Core (`LotDetailPage.tsx`, `BidPanel.tsx`):** Centered the active Lot showcase and live bid stage inside a matte-black chamfered geometric frame with an emerald inner border and radiating 45-degree emerald circuit lines that pulse on live bid updates.
+- **Emerald Bidder Styling (`BidPanel.tsx`, `LotCard.tsx`, `CountdownTimer.tsx`, `TopBar.tsx`):** Applied translucent emerald tints (`rgba(16, 232, 104, 0.08)`), crisp emerald hairlines, and bright mint-green tabular readouts while keeping anti-sniping and urgent countdown alerts distinct in amber.

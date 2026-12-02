@@ -26,8 +26,9 @@ export function TopBar({
   return (
     <header
       style={{
-        background: 'var(--color-surface)',
-        borderBottom: '1px solid var(--color-divider)',
+        background: 'var(--color-surface-heavy)',
+        borderBottom: '1px solid var(--color-emerald-border)',
+        boxShadow: '0 1px 12px var(--color-emerald-glow)',
         padding: '12px 24px',
       }}
     >
@@ -47,13 +48,17 @@ export function TopBar({
             type="button"
             className="btn"
             onClick={() => onNavigate('/')}
-            style={{ fontFamily: 'var(--font-heading)', fontWeight: 600 }}
+            style={{
+              fontFamily: 'var(--font-heading)',
+              fontWeight: 600,
+              borderColor: 'var(--color-emerald-border)',
+            }}
           >
             {room.title}
           </button>
-          <span className="badge mono">{room.code}</span>
+          <span className="badge badge-primary tabular-readout">{room.code}</span>
           <span
-            className={`badge ${connected ? 'badge-primary' : 'badge-warning'}`}
+            className={`badge tabular-readout ${connected ? 'emerald-leader-badge' : 'badge-warning'}`}
             title={connected ? 'WebSocket live' : 'Reconnecting'}
           >
             {connected ? <Wifi size={14} /> : <WifiOff size={14} />}

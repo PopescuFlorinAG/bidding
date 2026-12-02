@@ -49,13 +49,14 @@ export function BidPanel({
   };
 
   return (
-    <section className="card" aria-label="Bidding controls">
+    <section className="chamfer-panel" aria-label="Bidding controls">
       <div
         style={{
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
           gap: '4px',
-          background: 'var(--color-surface-elevated)',
+          background: 'var(--color-surface-heavy)',
+          border: '1px solid var(--color-divider)',
           padding: '4px',
           borderRadius: 'var(--radius-md)',
           marginBottom: '16px',
@@ -65,9 +66,9 @@ export function BidPanel({
           type="button"
           className="btn"
           style={{
-            border: mode === 'proxy' ? '1px solid var(--color-secondary)' : 'none',
-            background: mode === 'proxy' ? 'var(--color-surface)' : 'transparent',
-            color: mode === 'proxy' ? 'var(--color-secondary)' : 'var(--color-text-muted)',
+            border: mode === 'proxy' ? '1px solid var(--color-emerald-border)' : '1px solid transparent',
+            background: mode === 'proxy' ? 'var(--color-emerald-tint)' : 'transparent',
+            color: mode === 'proxy' ? 'var(--color-primary)' : 'var(--color-text-muted)',
           }}
           onClick={() => setMode('proxy')}
         >
@@ -77,8 +78,8 @@ export function BidPanel({
           type="button"
           className="btn"
           style={{
-            border: mode === 'manual' ? '1px solid var(--color-primary)' : 'none',
-            background: mode === 'manual' ? 'var(--color-surface)' : 'transparent',
+            border: mode === 'manual' ? '1px solid var(--color-emerald-border)' : '1px solid transparent',
+            background: mode === 'manual' ? 'var(--color-emerald-tint)' : 'transparent',
             color: mode === 'manual' ? 'var(--color-primary)' : 'var(--color-text-muted)',
           }}
           onClick={() => setMode('manual')}
@@ -88,7 +89,7 @@ export function BidPanel({
       </div>
 
       {yourProxyMax !== null && (
-        <div className="badge badge-secondary mono" style={{ marginBottom: '12px' }}>
+        <div className="badge emerald-leader-badge tabular-readout" style={{ marginBottom: '12px' }}>
           Your active Proxy Max: {yourProxyMax} Tokens
         </div>
       )}
@@ -123,14 +124,19 @@ export function BidPanel({
             type="number"
             min={1}
             step={1}
-            className="input mono"
+            className="input tabular-readout"
             value={amountInput}
             onChange={(e) => setAmountInput(e.target.value)}
             disabled={disabledReason !== null || submitting}
           />
           <button
             type="button"
-            className="btn mono"
+            className="btn tabular-readout"
+            style={{
+              borderColor: 'var(--color-emerald-border)',
+              background: 'var(--color-emerald-tint)',
+              color: 'var(--color-primary)',
+            }}
             disabled={disabledReason !== null || submitting}
             onClick={() =>
               setAmountInput(String((Number(amountInput) || lot.nextMinBid) + step))

@@ -40,10 +40,17 @@ export function CountdownTimer({
   const targetIso = status === 'upcoming' ? startsAt : endsAt;
   const remainingMs = Date.parse(targetIso) - nowMs;
   const isEndingSoon = status === 'live' && remainingMs > 0 && remainingMs <= 10 * 60_000;
+  const isAntiSnipingActive = extendedByMinutes > 0;
+  const badgeClass =
+    isEndingSoon || isAntiSnipingActive
+      ? 'badge-warning'
+      : status === 'live'
+        ? 'badge-primary'
+        : '';
 
   return (
     <span
-      className={`badge mono ${isEndingSoon ? 'badge-warning' : ''}`}
+      className={`badge tabular-readout ${badgeClass}`}
       title={status === 'upcoming' ? 'Starts in' : 'Time remaining'}
     >
       <Clock size={13} />

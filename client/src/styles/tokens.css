@@ -1,37 +1,45 @@
-/* Design tokens from docs/design/DESIGN.md */
+/* Design tokens from docs/design/DESIGN.md — Cyber-Emerald / Geometric Core */
 
 :root,
 [data-theme="dark"] {
-  --color-bg: #090b0f;
-  --color-surface: #11151c;
-  --color-surface-elevated: #181e28;
-  --color-primary: #22c55e;
-  --color-on-primary: #051b0e;
-  --color-secondary: #b377ff;
-  --color-on-secondary: #130724;
-  --color-text: #f1f5f9;
-  --color-text-muted: #94a3b8;
-  --color-border: #626f86;
-  --color-divider: #1f2633;
+  --color-bg: #080b0a;
+  --color-surface: #0e1412;
+  --color-surface-heavy: #050706;
+  --color-surface-elevated: #141d1a;
+  --color-primary: #10e868;
+  --color-on-primary: #031a0c;
+  --color-secondary: #00b84d;
+  --color-on-secondary: #031a0c;
+  --color-text: #e4fff0;
+  --color-text-muted: #7fa893;
+  --color-border: #4e7562;
+  --color-divider: #192620;
+  --color-emerald-tint: rgba(16, 232, 104, 0.08);
+  --color-emerald-border: rgba(16, 232, 104, 0.36);
+  --color-emerald-glow: rgba(16, 232, 104, 0.16);
   --color-error: #f87171;
-  --color-success: #4ade80;
+  --color-success: #10e868;
   --color-warning: #fbbf24;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.45);
   color-scheme: dark;
 }
 
 [data-theme="light"] {
   --color-bg: #f8fafc;
   --color-surface: #ffffff;
+  --color-surface-heavy: #f1f5f9;
   --color-surface-elevated: #f1f5f9;
   --color-primary: #15803d;
   --color-on-primary: #ffffff;
-  --color-secondary: #6d28d9;
+  --color-secondary: #047857;
   --color-on-secondary: #ffffff;
   --color-text: #0f172a;
   --color-text-muted: #475569;
   --color-border: #7c889b;
   --color-divider: #e2e8f0;
+  --color-emerald-tint: rgba(21, 128, 61, 0.08);
+  --color-emerald-border: rgba(21, 128, 61, 0.32);
+  --color-emerald-glow: rgba(21, 128, 61, 0.12);
   --color-error: #b91c1c;
   --color-success: #15803d;
   --color-warning: #b45309;
@@ -98,7 +106,7 @@ select {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-secondary);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 
@@ -154,12 +162,130 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+.tabular-readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
   padding: var(--space-lg);
+}
+
+/* ==========================================================================
+   Cyber-Emerald / Geometric Core Utilities
+   ========================================================================== */
+.chamfer-shell {
+  position: relative;
+  padding: 1.5px;
+  background: linear-gradient(
+    135deg,
+    var(--color-primary) 0%,
+    var(--color-emerald-border) 35%,
+    var(--color-divider) 65%,
+    var(--color-emerald-border) 100%
+  );
+  clip-path: polygon(
+    18px 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    18px 100%,
+    0 calc(100% - 18px),
+    0 18px
+  );
+  filter: drop-shadow(0 0 14px var(--color-emerald-glow));
+}
+
+.chamfer-core {
+  background: var(--color-surface-heavy);
+  padding: var(--space-lg);
+  clip-path: polygon(
+    17px 0,
+    calc(100% - 17px) 0,
+    100% 17px,
+    100% calc(100% - 17px),
+    calc(100% - 17px) 100%,
+    17px 100%,
+    0 calc(100% - 17px),
+    0 17px
+  );
+}
+
+.chamfer-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-emerald-border);
+  box-shadow: 0 0 12px var(--color-emerald-glow), var(--shadow-card);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  clip-path: polygon(
+    10px 0,
+    100% 0,
+    100% calc(100% - 10px),
+    calc(100% - 10px) 100%,
+    0 100%,
+    0 10px
+  );
+}
+
+.emerald-hairline {
+  border: 1px solid var(--color-emerald-border);
+  box-shadow: 0 0 12px var(--color-emerald-glow);
+}
+
+.emerald-tint-row {
+  background: var(--color-emerald-tint);
+  border: 1px solid var(--color-emerald-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-sm) 12px;
+}
+
+.emerald-leader-badge {
+  background: var(--color-emerald-tint);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  box-shadow: 0 0 8px var(--color-emerald-glow);
+}
+
+@keyframes cyberPulse {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.995);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.004);
+  }
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+}
+
+.bid-stage-wrapper {
+  position: relative;
+  isolation: isolate;
+}
+
+.bid-stage-rays {
+  position: absolute;
+  inset: -48px -32px;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.72;
+  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 20%, transparent 74%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.95) 20%, transparent 74%);
+  transition: opacity var(--duration-normal) ease;
+}
+
+.bid-stage-rays.is-pulsing {
+  animation: cyberPulse 620ms ease-out;
 }
 
 .input {
@@ -170,6 +296,12 @@ select {
   border: 1px solid var(--color-border);
   background: var(--color-bg);
   color: var(--color-text);
+  transition: border-color var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-emerald-border);
 }
 
 .btn {
@@ -186,11 +318,11 @@ select {
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
-  transition: background var(--duration-fast), border-color var(--duration-fast), opacity var(--duration-fast);
+  transition: background var(--duration-fast), border-color var(--duration-fast), box-shadow var(--duration-fast), opacity var(--duration-fast);
 }
 
 .btn:hover:not(:disabled) {
-  border-color: var(--color-text-muted);
+  border-color: var(--color-emerald-border);
 }
 
 .btn:disabled {
@@ -206,12 +338,20 @@ select {
   min-height: 44px;
 }
 
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 0 14px var(--color-emerald-glow);
+}
+
 .btn-secondary {
   background: var(--color-secondary);
   color: var(--color-on-secondary);
   border-color: var(--color-secondary);
   font-weight: 600;
   min-height: 44px;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  box-shadow: 0 0 14px var(--color-emerald-glow);
 }
 
 .btn-danger {
@@ -233,13 +373,15 @@ select {
 }
 
 .badge-primary {
+  background: var(--color-emerald-tint);
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
 
 .badge-secondary {
+  background: var(--color-emerald-tint);
   border-color: var(--color-secondary);
-  color: var(--color-secondary);
+  color: var(--color-primary);
 }
 
 .badge-warning {
@@ -253,6 +395,7 @@ select {
 }
 
 .badge-success {
+  background: var(--color-emerald-tint);
   border-color: var(--color-success);
   color: var(--color-success);
 }
@@ -275,6 +418,7 @@ select {
 }
 
 .alert-success {
+  background: var(--color-emerald-tint);
   border-color: var(--color-success);
   color: var(--color-success);
 }

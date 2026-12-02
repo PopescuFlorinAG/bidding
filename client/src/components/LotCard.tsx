@@ -22,7 +22,7 @@ export function LotCard({
 
   return (
     <article
-      className="card"
+      className={`card ${lot.status === 'live' || lot.isYourLead ? 'emerald-hairline' : ''}`}
       style={{
         padding: 0,
         overflow: 'hidden',
@@ -84,7 +84,7 @@ export function LotCard({
           >
             {lot.status.toUpperCase()}
           </span>
-          {lot.isYourLead && <span className="badge badge-secondary">You Lead</span>}
+          {lot.isYourLead && <span className="badge emerald-leader-badge">You Lead</span>}
           {lot.isSeller && <span className="badge">Your Lot</span>}
         </div>
 
@@ -113,7 +113,14 @@ export function LotCard({
             marginTop: 'auto',
           }}
         >
-          <span className="mono" style={{ fontSize: '18px', fontWeight: 600 }}>
+          <span
+            className="tabular-readout"
+            style={{
+              fontSize: '18px',
+              fontWeight: 600,
+              color: lot.status === 'live' ? 'var(--color-primary)' : 'var(--color-text)',
+            }}
+          >
             {lot.currentPrice} Tokens
           </span>
           <CountdownTimer

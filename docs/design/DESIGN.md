@@ -106,20 +106,24 @@ them; a ticket with UI has a design subtask instead (team addon).
 ### Color
 | Token | Light | Dark (Primary) | Use |
 |---|---|---|---|
-| `--color-bg` | `#f8fafc` | `#090b0f` | page background |
-| `--color-surface` | `#ffffff` | `#11151c` | card and panel background |
-| `--color-surface-elevated` | `#f1f5f9` | `#181e28` | hover rows, bid-bar wells, popovers |
-| `--color-primary` | `#15803d` | `#22c55e` | primary CTAs, active/leading bids, live indicator |
-| `--color-on-primary` | `#ffffff` | `#051b0e` | text and icons on `--color-primary` |
-| `--color-secondary` | `#6d28d9` | `#b377ff` | proxy-bid badges, secondary highlights, focus ring |
-| `--color-on-secondary` | `#ffffff` | `#130724` | text and icons on `--color-secondary` |
-| `--color-text` | `#0f172a` | `#f1f5f9` | primary text |
-| `--color-text-muted` | `#475569` | `#94a3b8` | secondary / helper text, timestamps |
-| `--color-border` | `#7c889b` | `#626f86` | input borders and active card borders (≥ 3:1) |
-| `--color-divider` | `#e2e8f0` | `#1f2633` | subtle hairline dividers and bid-log row separators |
-| `--color-error` | `#b91c1c` | `#f87171` | outbid flashes, error notices, destructive buttons |
-| `--color-success` | `#15803d` | `#4ade80` | winning, Paid, and Handed Over confirmations |
-| `--color-warning` | `#b45309` | `#fbbf24` | anti-sniping extensions and 10-min ending-soon alerts |
+| `--color-bg` | `#f8fafc` | `#080B0A` | page background (deep matte obsidian) |
+| `--color-surface` | `#ffffff` | `#0E1412` | card and panel background |
+| `--color-surface-heavy` | `#f1f5f9` | `#050706` | matte-black chamfered frames and centered bid stage |
+| `--color-surface-elevated` | `#f1f5f9` | `#141D1A` | hover rows, bid-bar wells, popovers |
+| `--color-primary` | `#15803d` | `#10E868` | phosphor emerald CTAs, active/leading bids, live indicator |
+| `--color-on-primary` | `#ffffff` | `#031A0C` | text and icons on `--color-primary` |
+| `--color-secondary` | `#047857` | `#00B84D` | secondary emerald highlights, proxy-bid badges, focus ring |
+| `--color-on-secondary` | `#ffffff` | `#031A0C` | text and icons on `--color-secondary` |
+| `--color-text` | `#0f172a` | `#E4FFF0` | primary mint-white text |
+| `--color-text-muted` | `#475569` | `#7FA893` | secondary / helper text, timestamps |
+| `--color-border` | `#7c889b` | `#4E7562` | input borders and active card borders (≥ 3:1) |
+| `--color-divider` | `#e2e8f0` | `#192620` | subtle hairline dividers and bid-log row separators |
+| `--color-emerald-tint` | `rgba(21,128,61,0.08)` | `rgba(16,232,104,0.08)` | translucent emerald-tinted bidder rows and leader badges |
+| `--color-emerald-border` | `rgba(21,128,61,0.32)` | `rgba(16,232,104,0.36)` | crisp emerald hairline and chamfered frame borders |
+| `--color-emerald-glow` | `rgba(21,128,61,0.12)` | `rgba(16,232,104,0.16)` | subtle glowing emerald hairline shadow |
+| `--color-error` | `#b91c1c` | `#F87171` | outbid flashes, error notices, destructive buttons |
+| `--color-success` | `#15803d` | `#10E868` | winning, Paid, and Handed Over confirmations |
+| `--color-warning` | `#b45309` | `#FBBF24` | anti-sniping extensions and 10-min ending-soon alerts |
 
 ### Typography
 | Token | Family | Size / line height | Weight | Use |
