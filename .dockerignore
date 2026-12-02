@@ -1,0 +1,13 @@
+.git
+.gitignore
+.claude
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+docs
+*.md
+server/tests
+vitest.config.ts
