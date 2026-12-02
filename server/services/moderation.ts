@@ -68,6 +68,8 @@ export async function banParticipantAndReplay(
     .where(eq(participants.id, targetParticipantId))
     .returning();
 
+  broadcaster?.disconnectParticipant?.(targetParticipantId);
+
   // Find all live lots in this room where target participated or leads.
   const bidLotRows = await db
     .selectDistinct({ lotId: bids.lotId })

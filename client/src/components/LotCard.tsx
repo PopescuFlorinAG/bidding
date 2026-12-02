@@ -49,6 +49,8 @@ export function LotCard({
           <img
             src={thumb}
             alt={lot.title}
+            loading="lazy"
+            decoding="async"
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
         ) : (
@@ -88,22 +90,24 @@ export function LotCard({
           {lot.isSeller && <span className="badge">Your Lot</span>}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onOpen(lot.id)}
-          style={{
-            background: 'none',
-            border: 'none',
-            padding: 0,
-            textAlign: 'left',
-            cursor: 'pointer',
-            fontFamily: 'var(--font-subheading)',
-            fontSize: '16px',
-            fontWeight: 600,
-          }}
-        >
-          {lot.title}
-        </button>
+        <h3 style={{ margin: 0, font: 'inherit' }}>
+          <button
+            type="button"
+            onClick={() => onOpen(lot.id)}
+            style={{
+              background: 'none',
+              border: 'none',
+              padding: 0,
+              textAlign: 'left',
+              cursor: 'pointer',
+              fontFamily: 'var(--font-subheading)',
+              fontSize: '16px',
+              fontWeight: 600,
+            }}
+          >
+            {lot.title}
+          </button>
+        </h3>
 
         <div
           style={{

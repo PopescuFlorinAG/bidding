@@ -19,6 +19,7 @@ interface LotDetailPageProps {
   lotId: string;
   participant: ParticipantPublic;
   nowMs: number;
+  wsConnected: boolean;
   lastWsMessage: WsServerMessage | null;
   onSendWs: (msg: WsClientMessage) => void;
   onSyncServerNow: (iso: string) => void;
@@ -29,6 +30,7 @@ export function LotDetailPage({
   lotId,
   participant,
   nowMs,
+  wsConnected,
   lastWsMessage,
   onSendWs,
   onSyncServerNow,
@@ -75,11 +77,15 @@ export function LotDetailPage({
 
   useEffect(() => {
     void loadDetail();
+  }, [lotId, loadDetail]);
+
+  useEffect(() => {
+    if (!wsConnected) return;
     onSendWs({ type: 'subscribe_lot', lotId });
     return () => {
       onSendWs({ type: 'unsubscribe_lot', lotId });
     };
-  }, [lotId, loadDetail, onSendWs]);
+  }, [lotId, wsConnected, onSendWs]);
 
   useEffect(() => {
     if (!lastWsMessage) return;
@@ -243,6 +249,8 @@ export function LotDetailPage({
                       <img
                         src={activePhoto.url}
                         alt={lot.title}
+                        loading="lazy"
+                        decoding="async"
                         style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                       />
                     ) : (
@@ -255,6 +263,8 @@ export function LotDetailPage({
                         <button
                           key={p.id}
                           type="button"
+                          aria-label={`View photo ${idx + 1} of ${lot.photos.length}`}
+                          aria-pressed={idx === activePhotoIdx}
                           onClick={() => setActivePhotoIdx(idx)}
                           style={{
                             padding: 0,
@@ -269,7 +279,13 @@ export function LotDetailPage({
                             cursor: 'pointer',
                           }}
                         >
-                          <img src={p.url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                          <img
+                            src={p.url}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
                         </button>
                       ))}
                     </div>

@@ -140,55 +140,80 @@ export class RealtimeHub implements RealtimeBroadcaster {
   }
 
   private async handleMessage(meta: ClientMeta, raw: string): Promise<void> {
-    let msg: WsClientMessage;
+    let parsed: unknown;
     try {
-      msg = JSON.parse(raw) as WsClientMessage;
+      parsed = JSON.parse(raw);
     } catch {
       return;
     }
 
-    switch (msg.type) {
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return;
+    }
+    const msg = parsed as Record<string, unknown>;
+    if (typeof msg['type'] !== 'string') {
+      return;
+    }
+
+    switch (msg['type']) {
       case 'clock_ping': {
+        const clientSentAt = msg['clientSentAt'];
+        if (typeof clientSentAt !== 'number' || !Number.isFinite(clientSentAt)) {
+          return;
+        }
         this.send(meta.ws, {
           type: 'clock_pong',
-          clientSentAt: msg.clientSentAt,
+          clientSentAt,
           serverNow: new Date().toISOString(),
         });
         break;
       }
       case 'subscribe_room': {
-        const code = msg.roomCode.trim().toUpperCase();
+        const roomCode = msg['roomCode'];
+        if (typeof roomCode !== 'string') {
+          return;
+        }
+        const code = roomCode.trim().toUpperCase();
         if (code === meta.roomCode) {
           this.addToMapSet(this.roomSubscribers, code, meta);
         }
         break;
       }
       case 'subscribe_lot': {
-        meta.lotIds.add(msg.lotId);
-        this.addToMapSet(this.lotSubscribers, msg.lotId, meta);
+        const lotId = msg['lotId'];
+        if (typeof lotId !== 'string' || lotId.trim().length === 0) {
+          return;
+        }
         try {
           const snapshot = await buildLotSnapshotData(
             this.db,
-            msg.lotId,
+            lotId,
             meta.participantId,
             meta.isAdmin,
           );
-          if (snapshot.roomCode === meta.roomCode) {
-            this.send(meta.ws, {
-              type: 'lot_snapshot',
-              serverNow: new Date().toISOString(),
-              lot: snapshot.lot,
-              bids: snapshot.bids,
-            });
+          if (snapshot.roomCode !== meta.roomCode) {
+            return;
           }
+          meta.lotIds.add(lotId);
+          this.addToMapSet(this.lotSubscribers, lotId, meta);
+          this.send(meta.ws, {
+            type: 'lot_snapshot',
+            serverNow: new Date().toISOString(),
+            lot: snapshot.lot,
+            bids: snapshot.bids,
+          });
         } catch {
           // Lot not found or inaccessible; ignore silently.
         }
         break;
       }
       case 'unsubscribe_lot': {
-        meta.lotIds.delete(msg.lotId);
-        this.lotSubscribers.get(msg.lotId)?.delete(meta);
+        const lotId = msg['lotId'];
+        if (typeof lotId !== 'string') {
+          return;
+        }
+        meta.lotIds.delete(lotId);
+        this.lotSubscribers.get(lotId)?.delete(meta);
         break;
       }
     }
@@ -278,6 +303,20 @@ export class RealtimeHub implements RealtimeBroadcaster {
   private send(ws: WebSocket, msg: WsServerMessage): void {
     if (ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify(msg));
+    }
+  }
+
+  disconnectParticipant(participantId: string): void {
+    const sockets = this.participantSockets.get(participantId);
+    if (!sockets) return;
+    for (const meta of [...sockets]) {
+      this.removeClient(meta);
+      if (
+        meta.ws.readyState === WebSocket.OPEN ||
+        meta.ws.readyState === WebSocket.CONNECTING
+      ) {
+        meta.ws.close(4003, 'Participant banned');
+      }
     }
   }
 

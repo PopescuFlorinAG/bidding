@@ -420,4 +420,128 @@ describe('REST API (C-001)', () => {
     });
     expect(readAll.statusCode).toBe(200);
   });
+
+  it('rejects cross-room bid, cross-room lot edit, unsafe photo URLs/magic bytes, and CSV formulas', async () => {
+    // Room A setup
+    await app.inject({
+      method: 'POST',
+      url: '/api/rooms',
+      payload: {
+        title: 'Room A',
+        code: 'ROOMA1',
+        adminPin: 'pinA',
+        roomCreationKey: ROOM_KEY,
+      },
+    });
+    const joinSellerA = await app.inject({
+      method: 'POST',
+      url: '/api/rooms/ROOMA1/join',
+      payload: { nickname: 'SellerA' },
+    });
+    const sellerAToken = joinSellerA.json().sessionToken as string;
+
+    const now = Date.now();
+    // Rejects javascript: external photo URL
+    const badUrlLot = await app.inject({
+      method: 'POST',
+      url: '/api/lots',
+      headers: { authorization: `Bearer ${sellerAToken}` },
+      payload: {
+        title: '=SUM(A1:A2)',
+        startingPrice: 10,
+        incrementMode: 'fixed',
+        startsAt: new Date(now - 60_000).toISOString(),
+        endsAt: new Date(now + 600_000).toISOString(),
+        photoUrls: ['javascript:alert(1)'],
+      },
+    });
+    expect(badUrlLot.statusCode).toBe(400);
+
+    // Create valid lot in Room A
+    const lotARes = await app.inject({
+      method: 'POST',
+      url: '/api/lots',
+      headers: { authorization: `Bearer ${sellerAToken}` },
+      payload: {
+        title: '=HYPERLINK("http://evil","Click")',
+        startingPrice: 10,
+        incrementMode: 'fixed',
+        startsAt: new Date(now - 60_000).toISOString(),
+        endsAt: new Date(now + 600_000).toISOString(),
+      },
+    });
+    expect(lotARes.statusCode).toBe(201);
+    const lotAId = lotARes.json().lot.id as string;
+
+    // Rejects spoofed PNG magic bytes
+    const spoofed = buildMultipartPayload(
+      'photo.png',
+      'image/png',
+      Buffer.from('not-actually-a-png'),
+    );
+    const spoofRes = await app.inject({
+      method: 'POST',
+      url: `/api/lots/${lotAId}/photos`,
+      headers: {
+        authorization: `Bearer ${sellerAToken}`,
+        'content-type': `multipart/form-data; boundary=${spoofed.boundary}`,
+      },
+      payload: spoofed.payload,
+    });
+    expect(spoofRes.statusCode).toBe(400);
+
+    // Room B setup (including Room B Admin)
+    await app.inject({
+      method: 'POST',
+      url: '/api/rooms',
+      payload: {
+        title: 'Room B',
+        code: 'ROOMB1',
+        adminPin: 'pinB',
+        roomCreationKey: ROOM_KEY,
+      },
+    });
+    const joinAdminB = await app.inject({
+      method: 'POST',
+      url: '/api/rooms/ROOMB1/join',
+      payload: { nickname: 'AdminB', adminPin: 'pinB' },
+    });
+    const adminBToken = joinAdminB.json().sessionToken as string;
+
+    // Cross-room bid from Room B participant -> 403
+    const crossBid = await app.inject({
+      method: 'POST',
+      url: `/api/lots/${lotAId}/bids`,
+      headers: { authorization: `Bearer ${adminBToken}` },
+      payload: { mode: 'manual', amount: 10 },
+    });
+    expect(crossBid.statusCode).toBe(403);
+
+    // Cross-room lot edit from Room B Admin -> 403
+    const crossEdit = await app.inject({
+      method: 'PATCH',
+      url: `/api/lots/${lotAId}`,
+      headers: { authorization: `Bearer ${adminBToken}` },
+      payload: { title: 'Hijacked' },
+    });
+    expect(crossEdit.statusCode).toBe(403);
+
+    // Close lotA so it appears in Room A settlement report, then check CSV formula neutralization
+    const scheduler = new AuctionScheduler(db, lockManager, null);
+    await scheduler.closeExpiredLots(new Date(now + 700_000));
+
+    const joinAdminA = await app.inject({
+      method: 'POST',
+      url: '/api/rooms/ROOMA1/join',
+      payload: { nickname: 'AdminA', adminPin: 'pinA' },
+    });
+    const adminAToken = joinAdminA.json().sessionToken as string;
+    const csvReport = await app.inject({
+      method: 'GET',
+      url: '/api/admin/settlement-report?format=csv',
+      headers: { authorization: `Bearer ${adminAToken}` },
+    });
+    expect(csvReport.statusCode).toBe(200);
+    expect(csvReport.body).toContain("'=HYPERLINK");
+  });
 });

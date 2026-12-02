@@ -32,9 +32,48 @@ export const ALLOWED_PHOTO_MIMES = new Set([
   'image/png',
   'image/jpeg',
   'image/webp',
+  'image/gif',
 ]);
 
-function toPhotoSummary(row: typeof lotPhotos.$inferSelect): LotPhotoSummary {
+function detectImageMime(buf: Buffer): string | null {
+  if (
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47 &&
+    buf[4] === 0x0d &&
+    buf[5] === 0x0a &&
+    buf[6] === 0x1a &&
+    buf[7] === 0x0a
+  ) {
+    return 'image/png';
+  }
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return 'image/jpeg';
+  }
+  if (
+    buf.length >= 12 &&
+    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buf.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'image/webp';
+  }
+  if (buf.length >= 6) {
+    const hdr = buf.subarray(0, 6).toString('ascii');
+    if (hdr === 'GIF87a' || hdr === 'GIF89a') {
+      return 'image/gif';
+    }
+  }
+  return null;
+}
+
+function toPhotoSummary(row: {
+  id: string;
+  sourceType: 'upload' | 'url';
+  externalUrl: string | null;
+  sortOrder: number;
+}): LotPhotoSummary {
   return {
     id: row.id,
     sourceType: row.sourceType,
@@ -76,7 +115,14 @@ export async function buildLotSummaryList(
 
   const [photoRows, participantRows, bidCountRows] = await Promise.all([
     db
-      .select()
+      .select({
+        id: lotPhotos.id,
+        lotId: lotPhotos.lotId,
+        sourceType: lotPhotos.sourceType,
+        mimeType: lotPhotos.mimeType,
+        externalUrl: lotPhotos.externalUrl,
+        sortOrder: lotPhotos.sortOrder,
+      })
       .from(lotPhotos)
       .where(inArray(lotPhotos.lotId, lotIds))
       .orderBy(asc(lotPhotos.sortOrder)),
@@ -451,6 +497,25 @@ export async function createLot(
       `Maximum ${MAX_PHOTOS_PER_LOT} photos allowed per Lot.`,
     );
   }
+  for (const rawUrl of photoUrls) {
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(rawUrl);
+    } catch {
+      throw new HttpError(
+        400,
+        'INVALID_PHOTO_URL',
+        'External photo URLs must be valid http:// or https:// URLs.',
+      );
+    }
+    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+      throw new HttpError(
+        400,
+        'INVALID_PHOTO_URL',
+        'External photo URLs must use http:// or https://.',
+      );
+    }
+  }
 
   const now = new Date();
   const status: LotStatus = startsAt <= now ? 'live' : 'upcoming';
@@ -520,6 +585,9 @@ export async function updateLot(
   const lot = lotRows[0];
   if (!lot) {
     throw new HttpError(404, 'LOT_NOT_FOUND', 'Lot not found.');
+  }
+  if (lot.roomId !== seller.roomId) {
+    throw new HttpError(403, 'FORBIDDEN', 'Cannot edit a Lot in another Room.');
   }
   if (lot.sellerId !== seller.id && !seller.isAdmin) {
     throw new HttpError(403, 'FORBIDDEN', 'Only the Seller can edit this Lot.');
@@ -597,14 +665,14 @@ export async function updateLot(
 export async function uploadLotPhoto(
   db: DrizzleDb,
   lotId: string,
-  seller: { id: string; isAdmin: boolean },
+  seller: { id: string; roomId: string; isAdmin: boolean },
   file: { mimeType: string; buffer: Buffer },
 ): Promise<{ id: string; sortOrder: number; url: string }> {
   if (!ALLOWED_PHOTO_MIMES.has(file.mimeType)) {
     throw new HttpError(
       400,
       'INVALID_PHOTO_TYPE',
-      'Only PNG, JPG/JPEG, and WebP photos are allowed.',
+      'Only PNG, JPG/JPEG, WebP, and GIF photos are allowed.',
     );
   }
   if (file.buffer.length === 0 || file.buffer.length > MAX_PHOTO_BYTES) {
@@ -612,6 +680,14 @@ export async function uploadLotPhoto(
       400,
       'PHOTO_TOO_LARGE',
       'Photo must be between 1 byte and 5 MB.',
+    );
+  }
+  const detectedMime = detectImageMime(file.buffer);
+  if (detectedMime !== file.mimeType) {
+    throw new HttpError(
+      400,
+      'INVALID_PHOTO_TYPE',
+      'Uploaded file bytes do not match the declared image format.',
     );
   }
 
@@ -625,6 +701,13 @@ export async function uploadLotPhoto(
     const lot = lotRows[0];
     if (!lot) {
       throw new HttpError(404, 'LOT_NOT_FOUND', 'Lot not found.');
+    }
+    if (lot.roomId !== seller.roomId) {
+      throw new HttpError(
+        403,
+        'FORBIDDEN',
+        'Cannot upload photos to a Lot in another Room.',
+      );
     }
     if (lot.sellerId !== seller.id && !seller.isAdmin) {
       throw new HttpError(

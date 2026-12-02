@@ -83,6 +83,27 @@ export function App() {
     onMessage: handleWsMessage,
   });
 
+  useEffect(() => {
+    const base = 'Live Auctions';
+    if (!participant || !room) {
+      document.title = `Join Room — ${base}`;
+      return;
+    }
+    if (path === '/lots/new') {
+      document.title = `Sell Lot — ${room.title}`;
+    } else if (/^\/lots\/[^/]+\/edit$/.test(path)) {
+      document.title = `Edit Lot — ${room.title}`;
+    } else if (path !== '/lots/new' && /^\/lots\/[^/]+$/.test(path)) {
+      document.title = `Lot Detail — ${room.title}`;
+    } else if (path === '/me') {
+      document.title = `Profile & Activity — ${room.title}`;
+    } else if (path === '/admin' && participant.isAdmin) {
+      document.title = `Admin & Settlement — ${room.title}`;
+    } else {
+      document.title = `Auction Catalog — ${room.title}`;
+    }
+  }, [path, participant, room]);
+
   const handleAuthenticated = async (newToken: string, recoveryCode?: string) => {
     setStoredToken(newToken);
     setToken(newToken);
@@ -161,6 +182,7 @@ export function App() {
           lotId={lotDetailMatch[1]!}
           participant={participant}
           nowMs={nowMs}
+          wsConnected={connected}
           lastWsMessage={lastWsMessage}
           onSendWs={sendWs}
           onSyncServerNow={syncFromServerNow}

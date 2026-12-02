@@ -76,7 +76,10 @@ export interface SettlementReportRow {
 
 function escapeCsv(val: string | number | null): string {
   if (val === null) return '';
-  const str = String(val);
+  let str = String(val);
+  if (/^[=+\-@\t\r]/.test(str)) {
+    str = `'${str}`;
+  }
   if (/[",\n\r]/.test(str)) {
     return `"${str.replace(/"/g, '""')}"`;
   }

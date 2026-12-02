@@ -209,4 +209,98 @@ describe('WebSocket Real-Time Hub (C-002)', () => {
     clientA.ws.close();
     clientB.ws.close();
   });
+
+  it('rejects cross-room subscribe_lot and prevents cross-room bid broadcasts', async () => {
+    await app.inject({
+      method: 'POST',
+      url: '/api/rooms',
+      payload: {
+        title: 'Room A',
+        code: 'WSA1',
+        adminPin: 'pinA',
+        roomCreationKey: ROOM_KEY,
+      },
+    });
+    await app.inject({
+      method: 'POST',
+      url: '/api/rooms',
+      payload: {
+        title: 'Room B',
+        code: 'WSB1',
+        adminPin: 'pinB',
+        roomCreationKey: ROOM_KEY,
+      },
+    });
+
+    const sellerA = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/rooms/WSA1/join',
+        payload: { nickname: 'SellerA' },
+      })
+    ).json();
+    const bidderA = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/rooms/WSA1/join',
+        payload: { nickname: 'BidderA' },
+      })
+    ).json();
+    const intruderB = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/rooms/WSB1/join',
+        payload: { nickname: 'IntruderB' },
+      })
+    ).json();
+
+    const now = Date.now();
+    const lotA = (
+      await app.inject({
+        method: 'POST',
+        url: '/api/lots',
+        headers: { authorization: `Bearer ${sellerA.sessionToken}` },
+        payload: {
+          title: 'Secret Room A Lot',
+          startingPrice: 100,
+          incrementMode: 'fixed',
+          fixedIncrement: 5,
+          startsAt: new Date(now - 60_000).toISOString(),
+          endsAt: new Date(now + 600_000).toISOString(),
+        },
+      })
+    ).json().lot;
+
+    const clientB = await connectWs(`${wsBaseUrl}/ws?token=${intruderB.sessionToken}`);
+    await clientB.nextMessage((m) => m.type === 'hello');
+
+    // Intruder in Room B attempts to subscribe to Room A's lot
+    clientB.ws.send(JSON.stringify({ type: 'subscribe_lot', lotId: lotA.id }));
+    // Invalid WS payload must not crash hub
+    clientB.ws.send('null');
+    clientB.ws.send(JSON.stringify({ type: 'subscribe_room', roomCode: 123 }));
+
+    // Bidder A places a valid bid on Lot A
+    const bidRes = await app.inject({
+      method: 'POST',
+      url: `/api/lots/${lotA.id}/bids`,
+      headers: { authorization: `Bearer ${bidderA.sessionToken}` },
+      payload: { mode: 'manual', amount: 100 },
+    });
+    expect(bidRes.statusCode).toBe(201);
+
+    // Intruder B must NOT receive lot_snapshot or bid_accepted from Room A
+    await expect(
+      Promise.race([
+        clientB.nextMessage(
+          (m) => m.type === 'lot_snapshot' || m.type === 'bid_accepted',
+        ),
+        new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error('Timed out')), 250);
+        }),
+      ]),
+    ).rejects.toThrow(/Timed out/);
+
+    clientB.ws.close();
+  });
 });

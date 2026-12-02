@@ -123,6 +123,10 @@ export const lots = pgTable(
   },
   (t) => [
     index('lots_room_status_ends_idx').on(t.roomId, t.status, t.endsAt),
+    index('lots_status_starts_idx').on(t.status, t.startsAt),
+    index('lots_status_ends_idx').on(t.status, t.endsAt),
+    index('lots_winning_bidder_idx').on(t.winningBidderId),
+    index('lots_seller_idx').on(t.sellerId),
   ],
 );
 
@@ -173,6 +177,7 @@ export const bids = pgTable(
   (t) => [
     uniqueIndex('bids_lot_seq_ux').on(t.lotId, t.sequenceNo),
     index('bids_lot_voided_seq_idx').on(t.lotId, t.isVoided, t.sequenceNo),
+    index('bids_bidder_idx').on(t.bidderId),
   ],
 );
 
@@ -214,7 +219,10 @@ export const watchlist = pgTable(
     endingSoonNotified: boolean('ending_soon_notified').notNull().default(false),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.participantId, t.lotId] })],
+  (t) => [
+    primaryKey({ columns: [t.participantId, t.lotId] }),
+    index('watchlist_lot_notify_idx').on(t.lotId, t.endingSoonNotified),
+  ],
 );
 
 // ---------------------------------------------------------------------------
@@ -239,6 +247,10 @@ export const notifications = pgTable(
     index('notifications_participant_read_created_idx').on(
       t.participantId,
       t.readAt,
+      t.createdAt,
+    ),
+    index('notifications_participant_created_idx').on(
+      t.participantId,
       t.createdAt,
     ),
   ],

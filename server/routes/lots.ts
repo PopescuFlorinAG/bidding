@@ -108,6 +108,7 @@ export function registerLotRoutes(app: FastifyInstance, db: DrizzleDb): void {
       return reply
         .status(200)
         .header('Content-Type', mimeType)
+        .header('X-Content-Type-Options', 'nosniff')
         .header('Cache-Control', 'public, max-age=86400')
         .send(data);
     },

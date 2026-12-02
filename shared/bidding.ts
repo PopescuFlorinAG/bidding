@@ -9,6 +9,7 @@ export type NotificationType = 'outbid' | 'ending_soon_10m' | 'won';
 export type IncrementMode = 'fixed' | 'tiered';
 
 export type BidErrorCode =
+  | 'FORBIDDEN'
   | 'LOT_NOT_LIVE'
   | 'BIDDING_WINDOW_ENDED'
   | 'SELF_BID'

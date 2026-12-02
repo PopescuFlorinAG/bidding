@@ -39,4 +39,5 @@ export interface RealtimeBroadcaster {
     participantId: string,
     notification: NotificationItem,
   ): void;
+  disconnectParticipant?(participantId: string): void;
 }

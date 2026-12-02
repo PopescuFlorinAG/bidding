@@ -420,6 +420,14 @@ export async function placeBid(
         } satisfies BidError;
       }
 
+      if (lot.roomId !== participant.roomId) {
+        throw {
+          code: 'FORBIDDEN',
+          message: 'Cannot place Bids on a Lot in another Room.',
+          httpStatus: 403,
+        } satisfies BidError;
+      }
+
       if (participant.isBanned) {
         throw {
           code: 'PARTICIPANT_BANNED',
