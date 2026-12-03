@@ -92,3 +92,15 @@ Resolved critical/high security, performance, and Discord/accessibility findings
 - **Performance:** Projected `lotPhotos` summary queries to exclude `bytea` `data`; added `server/db/migrations/0002_indexes.sql` and matching Drizzle indexes in `server/db/schema.ts` for scheduler sweeps, profile queries, ban replay, and notifications; re-subscribed `subscribe_lot` on WS reconnect in `LotDetailPage.tsx` and added `loading="lazy" decoding="async"` to images.
 - **Discord Unfurl & Accessibility:** Added description/Open Graph/Twitter meta tags to `client/index.html`, dynamic per-route `document.title` in `client/src/App.tsx`, `<h3>` headings in `LotCard.tsx`, and descriptive `aria-label` + `aria-pressed` on thumbnail buttons in `LotDetailPage.tsx`.
 - **Tests:** Added integration tests in `server/tests/api.test.ts` and `server/tests/ws.test.ts` covering cross-room bid/edit/`subscribe_lot` rejections, unsafe photo URL/magic-byte rejection, and CSV formula neutralization.
+
+## 2026-12-02 · Docker Setup (`Dockerfile`, `docker-compose.yml`) & Render Deployment
+- **Unealta:** Antigravity (prompt liber)
+- **Ce am cerut:** Identificarea variabilelor de environment necesare pentru producție și configurarea rulării PostgreSQL în Docker (`Dockerfile`, `docker-compose.yml`, `.env.example`).
+- **Ce am primit:** O analiză a `process.env` din cod și fișierele Docker/Compose cu serviciul `db` (`postgres:16-alpine` cu volum persistent `pgdata`) și `app` (`node:22-alpine` multi-stage).
+- **Ce am făcut cu ea:** Am verificat diferența dintre `README.md` și cod (`ADMIN_PIN` era listat ca env var în `README.md`, dar în cod se setează per cameră în `POST /api/rooms`), am observat că Render Free nu rulează `docker-compose.yml`, am creat baza de date PostgreSQL direct în Render, am setat `DATABASE_URL` + `ROOM_CREATION_KEY` și am verificat deploy-ul live.
+
+## 2026-12-03 · Audit de conformitate, CI pe GitHub Actions & Actualizare Documentație
+- **Unealta:** Antigravity (audit față de catalogul de proiecte)
+- **Ce am cerut:** Verificarea completă a repository-ului față de cerințele tehnice și de livrare din catalogul cursului.
+- **Ce am primit:** Raportul de audit cu lipsurile concrete (lipsea `.github/workflows/ci.yml`, comenzile din `AGENTS.md` secțiunea 2 erau încă marcate ca neconfigurate, iar `README.md` nu avea diagrama de arhitectură și ghidul `docker compose up`).
+- **Ce am făcut cu ea:** Am adăugat workflow-ul CI (`.github/workflows/ci.yml` pentru `typecheck`, `test`, `build` și `ledger-lint.py`), am actualizat `AGENTS.md` și `README.md`, și am rulat local `npm run typecheck`, `npm run build`, `npm test` (62/62 trecute) și `ledger-lint.py` înainte de prezentare.

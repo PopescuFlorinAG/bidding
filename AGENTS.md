@@ -85,12 +85,14 @@ Runs as a web application with visual interface for Bidders, Sellers, and Admins
 Stack: TypeScript full-stack — Node.js + Fastify + WebSocket (`ws`) + PostgreSQL (Drizzle ORM) + React + Vite + Tailwind CSS (`D-001`–`D-005`).
 
 ```bash
-# Stack scripts will be configured when the codebase is scaffolded during /build
-# build: not run: codebase not yet scaffolded
-# run: not run: codebase not yet scaffolded
-# test: not run: codebase not yet scaffolded
-# lint: not run: codebase not yet scaffolded
-# screenshot: not run: codebase not yet scaffolded
+npm ci                                      # install dependencies
+npm run build                               # build React + Vite client to dist/client/
+npm start                                   # start Fastify REST, WS, scheduler, and static SPA
+npm run dev                                 # run backend in dev mode (tsx)
+npm run typecheck                           # tsc --noEmit across shared/, server/, client/
+npm test                                    # vitest run (62 unit & integration tests)
+python3 docs/agents/tools/ledger-lint.py    # verify docs/agents/ ledger integrity
+docker compose up -d --build                # run PostgreSQL + app locally with Docker
 ```
 
 ## 3. Layout

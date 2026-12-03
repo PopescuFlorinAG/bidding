@@ -68,6 +68,18 @@ See [docs/brief.md](docs/brief.md) for the original P17 project sheet, [CONTEXT.
 
 ---
 
+## Architecture
+
+```text
+[ React + Vite + Tailwind SPA ] <--- REST (C-001) + WS (C-002) ---> [ Node.js + Fastify + Scheduler ] <---> [ PostgreSQL + Drizzle ORM ]
+       (client/src/)                                                     (server/routes, ws, jobs)             (rooms, participants, lots,
+                                                                                                                lot_photos bytea, bids,
+                                                                                                                proxy_bids, watchlist,
+                                                                                                                notifications)
+```
+
+---
+
 ## Environment Variables & Commands
 
 ### Environment Variables
@@ -77,6 +89,18 @@ See [docs/brief.md](docs/brief.md) for the original P17 project sheet, [CONTEXT.
 | `ROOM_CREATION_KEY` | Yes (to create rooms) | Passcode gating `POST /api/rooms` (`D-007`). |
 | `ADMIN_PIN` | Per-Room (at creation) | Set when creating a Room (`adminPin` field in `POST /api/rooms` / `DS-001`) and entered on `POST /api/rooms/:code/join` to authenticate as Room Admin. |
 | `PORT` | No (default `3000`) | Port for the unified Fastify REST, WebSocket (`/ws`), and static SPA server. |
+
+### Run Locally with Docker Compose (5 minutes)
+1. Copy the environment template and set your local secrets:
+   ```bash
+   cp .env.example .env
+   # Edit .env and set POSTGRES_PASSWORD and ROOM_CREATION_KEY
+   ```
+2. Start PostgreSQL (with persistent `pgdata` volume) and the application:
+   ```bash
+   docker compose up -d --build
+   ```
+3. Open `http://localhost:3000` (SQL migrations in `server/db/migrations/` run automatically on startup).
 
 ### Commands
 - `npm run build` — Builds the React + Vite frontend into `dist/client/`.
